@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Project Codex — Off-Grid Split-Brain Field Terminal Architecture</title>
+<style>
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:500 700;font-display:swap;src:url("fonts/space-grotesk-latin.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400 600;font-display:swap;src:url("fonts/ibm-plex-sans-latin.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/ibm-plex-mono-400-latin.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/ibm-plex-mono-500-latin.woff2") format("woff2");}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/ibm-plex-mono-600-latin.woff2") format("woff2");}
+
+:root {
+  --bg: #08101D;
+  --bg-elev: #0D182A;
+  --bg-panel: #101E34;
+  --bg-inset: #060C16;
+  --grid-minor: rgba(56, 189, 248, 0.045);
+  --grid-major: rgba(56, 189, 248, 0.11);
+  --border: rgba(125, 211, 252, 0.20);
+  --border-strong: rgba(56, 189, 248, 0.45);
+  --text: #F1F5F9;
+  --text-body: #B8CCE0;
+  --text-muted: #7F9BB8;
+  --cyan: #38BDF8;
+  --cyan-soft: rgba(56, 189, 248, 0.14);
+  --amber: #F59E0B;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --emerald: #34D399;
+  --emerald-soft: rgba(52, 211, 153, 0.14);
+  --red: #F87171;
+  --shadow: 0 14px 36px rgba(2, 6, 14, 0.50);
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html[data-theme="light"] {
+  --bg: #F4F1EA;
+  --bg-elev: #FAF8F3;
+  --bg-panel: #FFFFFF;
+  --bg-inset: #EAE5DA;
+  --grid-minor: rgba(3, 105, 161, 0.05);
+  --grid-major: rgba(3, 105, 161, 0.11);
+  --border: rgba(15, 23, 42, 0.16);
+  --border-strong: rgba(3, 105, 161, 0.45);
+  --text: #0F172A;
+  --text-body: #334155;
+  --text-muted: #52637A;
+  --cyan: #0369A1;
+  --cyan-soft: rgba(3, 105, 161, 0.10);
+  --amber: #B45309;
+  --amber-soft: rgba(180, 83, 9, 0.10);
+  --emerald: #047857;
+  --emerald-soft: rgba(4, 120, 87, 0.10);
+  --red: #B91C1C;
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text-body);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--cyan); color: #04101D; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-inset); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+h1, h2, h3, h4 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+p { margin: 0 0 0.95rem; max-width: 66ch; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Progress Bar */
+.progress-track { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 95; pointer-events: none; }
+.progress-fill { height: 100%; width: 0%; background: var(--cyan); transition: width 70ms linear; }
+
+/* Mobile-First Sticky Masthead */
+.masthead {
+  position: sticky; top: 0; z-index: 80;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem max(0.85rem, env(safe-area-inset-right)) 0.55rem max(0.85rem, env(safe-area-inset-left));
+}
+.masthead-inner {
+  max-width: 1240px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--text); }
+.brand-mark {
+  width: 32px; height: 32px; border: 1px solid var(--border-strong);
+  display: grid; place-items: center; color: var(--cyan); background: var(--bg-panel); flex-shrink: 0;
+}
+.brand-name { font-family: var(--font-display); font-weight: 700; font-size: 0.94rem; letter-spacing: 0.04em; display: block; }
+.brand-issue { display: none; font-family: var(--font-mono); font-size: 0.7rem; color: var(--cyan); letter-spacing: 0.05em; }
+
+.chapter-nav {
+  order: 3; width: 100%; display: flex; align-items: center; gap: 0.25rem;
+  flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  padding-top: 0.25rem;
+}
+.chapter-nav::-webkit-scrollbar { display: none; }
+.chapter-link {
+  text-decoration: none; font-family: var(--font-mono); font-size: 0.74rem; white-space: nowrap; flex-shrink: 0;
+  color: var(--text-muted); padding: 0.42rem 0.62rem; border: 1px solid transparent; border-radius: 4px;
+  min-height: 36px; display: inline-flex; align-items: center;
+  transition: color 150ms var(--ease-out), border-color 150ms, background 150ms;
+}
+.chapter-link.is-active { color: var(--cyan); border-color: var(--border-strong); background: var(--cyan-soft); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  font-family: var(--font-mono); font-size: 0.76rem; font-weight: 500;
+  color: var(--text); background: var(--bg-panel); border: 1px solid var(--border-strong);
+  padding: 0.5rem 0.85rem; border-radius: 4px; cursor: pointer; min-height: 44px;
+  transition: transform 120ms var(--ease-out), background 150ms, border-color 150ms;
+}
+.btn:active { transform: scale(0.97); }
+.btn-compact { min-height: 36px; padding: 0.38rem 0.7rem; }
+.btn-active { background: var(--cyan); color: #04101D; border-color: var(--cyan); font-weight: 600; }
+html[data-theme="light"] .btn-active { color: #FFFFFF; }
+
+/* Base Mobile Layout */
+.magazine { max-width: 1240px; margin: 0 auto; padding: 0.85rem 0.9rem 4.5rem; }
+.spread { padding: 2.25rem 0; border-bottom: 1px solid var(--border); scroll-margin-top: 96px; }
+.spread:last-of-type { border-bottom: none; }
+.spread-head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; margin-bottom: 1.35rem; }
+.spread-title { font-size: clamp(1.55rem, 5.2vw, 2.45rem); }
+.spread-index {
+  font-family: var(--font-mono); font-size: 0.72rem; color: var(--cyan);
+  border: 1px solid var(--border); padding: 0.25rem 0.58rem; background: var(--bg-panel);
+  letter-spacing: 0.06em; flex-shrink: 0;
+}
+
+.plate {
+  position: relative; background: var(--bg-panel); border: 1px solid var(--border);
+  padding: 1rem; box-shadow: var(--shadow);
+}
+.plate::before, .plate::after {
+  content: ""; position: absolute; width: 10px; height: 10px; pointer-events: none;
+  border-color: var(--cyan); border-style: solid;
+}
+.plate::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.plate::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem; }
+.hscroll-row {
+  display: flex; flex-wrap: nowrap; gap: 0.45rem; overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; padding-bottom: 0.25rem; margin-bottom: 0.9rem;
+}
+.hscroll-row::-webkit-scrollbar { display: none; }
+.hscroll-row .btn { flex-shrink: 0; white-space: nowrap; }
+
+.badge {
+  display: inline-flex; align-items: center; font-family: var(--font-mono); font-size: 0.7rem;
+  font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 3px; letter-spacing: 0.04em;
+  border: 1px solid var(--border-strong); color: var(--cyan); background: var(--cyan-soft);
+}
+.badge-amber { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 50%, transparent); background: var(--amber-soft); }
+.badge-emerald { color: var(--emerald); border-color: color-mix(in srgb, var(--emerald) 50%, transparent); background: var(--emerald-soft); }
+
+/* Cover / Thesis */
+.cover-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.cover-title { font-size: clamp(1.95rem, 7vw, 3.7rem); letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 0.9rem; }
+.cover-deck { font-size: 1rem; line-height: 1.55; color: var(--text); margin-bottom: 1rem; }
+.jump-pills { display: flex; flex-wrap: nowrap; gap: 0.45rem; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 0.25rem; margin-bottom: 1rem; }
+.jump-pills::-webkit-scrollbar { display: none; }
+.jump-pills a { text-decoration: none; flex-shrink: 0; white-space: nowrap; }
+
+.dossier-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); background: var(--bg-panel); margin-top: 1rem; }
+.dossier-cell { padding: 0.7rem 0.8rem; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.dossier-label { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dossier-val { font-family: var(--font-display); font-size: 0.88rem; font-weight: 600; color: var(--text); margin-top: 0.15rem; }
+
+.stat-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.15rem; }
+.stat-box { background: var(--bg-elev); border: 1px solid var(--border); padding: 0.9rem; }
+.stat-figure { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.35rem, 5vw, 2.2rem); color: var(--cyan); line-height: 1.08; font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 0.82rem; color: var(--text); font-weight: 600; margin-top: 0.25rem; }
+.stat-sub { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+/* Trade-Off Matrix (Mobile Cards -> Desktop Table) */
+.tradeoff-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
+.tradeoff-card { background: var(--bg-panel); border: 1px solid var(--border); padding: 0.9rem; }
+.tradeoff-row { padding: 0.45rem 0; border-top: 1px dashed var(--border); font-size: 0.86rem; }
+.tradeoff-desktop { display: none; }
+table.tradeoff-table th:nth-child(1), table.tradeoff-table td:nth-child(1) { width: 20%; }
+table.tradeoff-table th:nth-child(2), table.tradeoff-table td:nth-child(2) { width: 24%; }
+table.tradeoff-table th:nth-child(3), table.tradeoff-table td:nth-child(3) { width: 22%; }
+table.tradeoff-table th:nth-child(4), table.tradeoff-table td:nth-child(4) { width: 34%; }
+
+/* Anatomy & CAD */
+.wired-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-bottom: 1.35rem; }
+.marginalia { background: var(--bg-inset); border: 1px solid var(--border); padding: 0.95rem; }
+.marginalia-item { padding: 0.55rem 0; border-bottom: 1px dashed var(--border); }
+.marginalia-item:last-child { border-bottom: none; padding-bottom: 0; }
+.marginalia-key { font-family: var(--font-mono); font-size: 0.72rem; color: var(--amber); letter-spacing: 0.05em; }
+.marginalia-val { font-size: 0.84rem; color: var(--text); margin-top: 0.12rem; }
+
+.cad-layout, .bus-grid, .dual-plates, .charts-row, .nook-showcase, .matrix-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
+.cad-layout > *, .bus-grid > *, .nook-showcase > *, .matrix-grid > * { min-width: 0; }
+.cad-svg-wrap { background: var(--bg-inset); border: 1px solid var(--border); padding: 0.5rem; }
+.cad-svg { width: 100%; height: auto; display: block; }
+.cad-node { cursor: pointer; }
+.cad-pin-circle { fill: var(--bg-panel); stroke: var(--cyan); stroke-width: 2; transition: fill 150ms; }
+.cad-pin-text { fill: var(--cyan); font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.cad-node.is-selected .cad-pin-circle { fill: var(--cyan); }
+.cad-node.is-selected .cad-pin-text { fill: #04101D; }
+.cad-module-box { fill: rgba(56, 189, 248, 0.06); stroke: var(--cyan); stroke-width: 1.4; transition: fill 150ms, stroke 150ms, stroke-width 150ms; }
+.cad-node.is-selected .cad-module-box { fill: rgba(56, 189, 248, 0.18); stroke: var(--amber); stroke-width: 2.2; }
+
+.bom-wrap { margin-top: 1.15rem; }
+table.bom-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: var(--bg-panel); border: 1px solid var(--border); }
+table.bom-table thead { display: none; }
+table.bom-table, table.bom-table tbody, table.bom-table tr, table.bom-table td { display: block; width: 100%; }
+table.bom-table tr { margin-bottom: 0.75rem; border: 1px solid var(--border); cursor: pointer; }
+table.bom-table tr.is-selected { background: var(--cyan-soft); border-color: var(--cyan); }
+table.bom-table td { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.75rem; border-bottom: 1px dashed var(--border); }
+table.bom-table td:last-child { border-bottom: none; }
+table.bom-table td::before { content: attr(data-label); font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); flex-shrink: 0; }
+
+.plate-img { width: 100%; height: auto; display: block; border: 1px solid var(--border); background: var(--bg-inset); }
+.pin-overlay-wrap { position: relative; }
+.photo-pin {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 30px; height: 30px; border-radius: 50%; border: 2px solid #FFFFFF;
+  background: #08101D; color: #38BDF8; font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;
+  display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.65);
+  transition: transform 140ms var(--ease-out), background 140ms;
+}
+.photo-pin.is-active { background: var(--amber); color: #08101D; border-color: #08101D; transform: translate(-50%, -50%) scale(1.12); }
+
+/* Mobile Swipe Carousels (Expand to Grids on Desktop) */
+.swipe-strip {
+  display: flex; flex-wrap: nowrap; gap: 0.85rem; overflow-x: auto;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding-bottom: 0.45rem;
+}
+.swipe-card {
+  flex: 0 0 84%; scroll-snap-align: start; background: var(--bg-panel); border: 1px solid var(--border); padding: 0.95rem;
+}
+.bus-trace { stroke: var(--border-strong); stroke-width: 2.2; fill: none; stroke-dasharray: 6 5; transition: stroke 160ms, stroke-width 160ms; }
+.bus-trace.is-active { stroke: var(--amber); stroke-width: 3.4; stroke-dasharray: none; }
+
+.rf-kill-plate { margin-top: 1.25rem; background: var(--bg-elev); }
+.rf-kill-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; margin-top: 0.85rem; }
+
+/* Interactive Nook Rig */
+.nook-rig {
+  background: var(--bg-inset); border: 1px solid var(--border-strong); padding: 0.9rem;
+  border-radius: 12px; max-width: 420px; margin: 0 auto; width: 100%; box-shadow: var(--shadow);
+}
+.nook-bezel-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; gap: 0.45rem; align-items: center; }
+.bezel-col { display: flex; flex-direction: column; gap: 1.85rem; }
+.hw-key {
+  background: var(--bg-panel); border: 1px solid var(--border-strong); color: var(--cyan);
+  font-family: var(--font-mono); font-size: 0.64rem; font-weight: 600;
+  padding: 0.65rem 0.15rem; border-radius: 5px; cursor: pointer; text-align: center;
+  writing-mode: vertical-rl; text-orientation: mixed; min-height: 70px;
+}
+.hw-key.is-active { background: var(--cyan); color: #04101D; border-color: var(--cyan); }
+.nook-screen-well { background: #FFFFFF; border: 3px solid #1E293B; border-radius: 4px; overflow: hidden; aspect-ratio: 3 / 4; }
+.nook-screen-well img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.nook-bottom-keys { display: flex; align-items: center; justify-content: center; gap: 0.65rem; margin-top: 0.75rem; }
+.nook-n-btn { width: 52px; height: 44px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-panel); color: var(--text); font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+.nook-pwr-btn { padding: 0 0.9rem; height: 44px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-panel); color: var(--amber); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+.nook-n-btn.is-active, .nook-pwr-btn.is-active { background: var(--cyan); color: #04101D; border-color: var(--cyan); }
+
+.portal-pair {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: center;
+  margin-top: 1rem; background: var(--bg-elev); border: 1px solid var(--border); padding: 0.95rem;
+}
+.portal-pair img { max-width: 220px; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border-strong); display: block; margin: 0 auto; }
+
+/* Pull Quote */
+.pull-quote {
+  margin: 0 0 1.4rem; padding: 1.15rem 1.25rem; background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-display); font-size: clamp(1.1rem, 3.8vw, 1.55rem);
+  font-weight: 600; color: var(--text); line-height: 1.32;
+}
+
+/* Failover Matrix: Inline Accordion on Mobile + Side Detail on Desktop */
+.scenario-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
+.scenario-item { border: 1px solid var(--border); background: var(--bg-panel); border-radius: 4px; overflow: hidden; }
+.scenario-item.is-active { border-color: var(--cyan); }
+.scenario-btn {
+  width: 100%; text-align: left; background: transparent; border: none;
+  padding: 0.72rem 0.85rem; cursor: pointer; color: var(--text-body);
+  font-family: var(--font-body); font-size: 0.86rem; line-height: 1.35;
+  display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; min-height: 44px;
+}
+.scenario-item.is-active .scenario-btn { background: var(--cyan-soft); color: var(--text); font-weight: 600; }
+.scenario-inline { display: none; padding: 0.75rem 0.85rem; border-top: 1px solid var(--border); background: var(--bg-inset); font-size: 0.84rem; }
+.scenario-item.is-active .scenario-inline { display: block; }
+.scenario-desktop-panel { display: none; }
+
+/* Workbench Gallery (Mobile Swipe Carousel -> Desktop 3-Col Grid) */
+.gallery-track {
+  display: flex; flex-wrap: nowrap; gap: 0.9rem; overflow-x: auto;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding-bottom: 0.5rem;
+}
+.gallery-card {
+  flex: 0 0 84%; scroll-snap-align: start;
+  background: var(--bg-panel); border: 1px solid var(--border); padding: 0.75rem;
+  cursor: pointer; text-align: left; color: inherit;
+  transition: border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.gallery-thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border: 1px solid var(--border); margin-bottom: 0.6rem; background: var(--bg-inset); }
+.swipe-hint { font-family: var(--font-mono); font-size: 0.72rem; color: var(--cyan); margin-bottom: 0.65rem; }
+
+.horizons-grid { display: grid; grid-template-columns: 1fr; gap: 0.85rem; margin-top: 1.5rem; }
+.horizon-cell { background: var(--bg-elev); border: 1px solid var(--border); padding: 1rem; }
+
+/* Lightbox Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 120; background: rgba(4, 10, 20, 0.90);
+  backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 0.85rem;
+}
+.modal-backdrop.is-open { display: flex; }
+.modal-card {
+  max-width: 920px; width: 100%; background: var(--bg-panel); border: 1px solid var(--border-strong);
+  padding: 1rem; box-shadow: var(--shadow); max-height: 92dvh; overflow-y: auto;
+}
+.modal-img { width: 100%; max-height: 60dvh; object-fit: contain; background: var(--bg-inset); border: 1px solid var(--border); display: block; }
+
+/* Tablet Breakpoint (>= 720px) */
+@media (min-width: 720px) {
+  .magazine { padding: 1.5rem 1.35rem 4.5rem; }
+  .brand-issue { display: block; }
+  .dossier-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .dual-plates, .charts-row, .rf-kill-grid, .horizons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portal-pair { grid-template-columns: 200px minmax(0, 1fr); }
+  .swipe-card { flex: 0 0 46%; }
+  .gallery-card { flex: 0 0 46%; }
+}
+
+/* Desktop Breakpoint (>= 1024px) */
+@media (min-width: 1024px) {
+  .masthead { padding: 0.68rem 1.25rem; }
+  .chapter-nav { order: 0; width: auto; padding-top: 0; overflow-x: visible; }
+  .spread { padding: 3.4rem 0; scroll-margin-top: 82px; }
+  .spread-head { flex-direction: row; align-items: flex-end; justify-content: space-between; margin-bottom: 1.9rem; }
+  .spread-title { flex: 1 1 380px; }
+  .cover-grid { grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.95fr); gap: 2rem; align-items: stretch; }
+  .wired-columns { grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.78fr); gap: 2rem; }
+  .cad-layout { grid-template-columns: minmax(0, 1.42fr) minmax(0, 0.95fr); gap: 1.5rem; }
+  .bus-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.5rem; }
+  .nook-showcase { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 2rem; }
+  .matrix-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr); gap: 1.5rem; align-items: start; }
+  .rf-kill-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .horizons-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  /* Tradeoff switches from cards to full comparison table */
+  .tradeoff-cards { display: none; }
+  .tradeoff-desktop { display: block; }
+
+  /* BOM restores full horizontal table */
+  table.bom-table thead { display: table-header-group; }
+  table.bom-table { display: table; }
+  table.bom-table tbody { display: table-row-group; }
+  table.bom-table tr { display: table-row; margin: 0; border: none; }
+  table.bom-table th, table.bom-table td { display: table-cell; padding: 0.72rem 0.85rem; border-bottom: 1px solid var(--border); }
+  table.bom-table th { font-family: var(--font-mono); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); background: var(--bg-inset); text-align: left; }
+  table.bom-table td::before { display: none; }
+
+  /* Swipe strips expand to full multi-column grids */
+  .swipe-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; overflow: visible; padding: 0; }
+  .swipe-strip.two-col-desktop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .swipe-card { flex: none; }
+  .swipe-hint { display: none; }
+
+  /* Failover switches from inline accordion to side-by-side matrix */
+  .scenario-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scenario-item.is-active .scenario-inline { display: none; }
+  .scenario-desktop-panel { display: block; }
+
+  /* Gallery expands to 3-column grid */
+  .gallery-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; overflow: visible; padding: 0; }
+  .gallery-card { flex: none; }
+}
+
+@media (hover: hover) {
+  .chapter-link:hover { color: var(--text); border-color: var(--border); }
+  .btn:hover { background: var(--cyan-soft); border-color: var(--cyan); }
+  table.bom-table tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+  .gallery-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a href="#thesis" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M8 12h8M12 8v8"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand-name">PROJECT CODEX</span>
+        <span class="brand-issue">ARCHITECTURE BRIEF // BENCH-VERIFIED PROTOTYPE</span>
+      </span>
+    </a>
+
+    <nav class="chapter-nav" aria-label="Brief chapters">
+      <a class="chapter-link is-active" href="#thesis">Thesis</a>
+      <a class="chapter-link" href="#tradeoffs">Trade-Offs</a>
+      <a class="chapter-link" href="#anatomy">Anatomy</a>
+      <a class="chapter-link" href="#nervous-system">Nervous System</a>
+      <a class="chapter-link" href="#live-eink">Live E-Ink</a>
+      <a class="chapter-link" href="#bench-proof">Bench Proof</a>
+      <a class="chapter-link" href="#workbench">Hardware</a>
+    </nav>
+
+    <button type="button" class="btn btn-compact" id="themeToggle" aria-label="Switch between Dark Blueprint and Print Vellum">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+      </svg>
+      <span id="themeLabel">Print Vellum</span>
+    </button>
+  </div>
+</header>
+
+<main class="magazine">
+
+  <!-- SPREAD 1: CTO ENGINEERING THESIS -->
+  <section class="spread" id="thesis">
+    <div class="cover-grid">
+      <div>
+        <h1 class="cover-title">Split-Brain Off-Grid Terminal: Proven in Code and Silicon</h1>
+        <p class="cover-deck">
+          Off-grid handhelds usually force a bad trade: 8 MB microcontrollers choke on real vector PDFs and complex manuals, while read-only e-readers have zero mesh communications. Project Codex pairs a 64-bit Linux compute node (Raspberry Pi Zero 2 W + PiSugar 3 UPS) with an autonomous 915 MHz LoRa radio (RAK19026) and a bistable E-Ink surface—proving full document rendering, encrypted mesh messaging, and 0 mA survival fallback on real benchtop hardware.
+        </p>
+
+        <div class="jump-pills">
+          <a href="#live-eink" class="btn btn-compact">See Real PDFs on E-Ink</a>
+          <a href="#bench-proof" class="btn btn-compact">14 Failover Contracts</a>
+          <a href="#workbench" class="btn btn-compact">14 Bench Photos &amp; CAD</a>
+        </div>
+
+        <div class="dossier-strip">
+          <div class="dossier-cell">
+            <div class="dossier-label">Compute Core</div>
+            <div class="dossier-val">Debian 13 aarch64 (512 MB)</div>
+          </div>
+          <div class="dossier-cell">
+            <div class="dossier-label">RF Transceiver</div>
+            <div class="dossier-val">SX1262 915 MHz + GNSS</div>
+          </div>
+          <div class="dossier-cell">
+            <div class="dossier-label">Display Pipeline</div>
+            <div class="dossier-val">600x800 Raw RGB565</div>
+          </div>
+          <div class="dossier-cell">
+            <div class="dossier-label">Cloud / Phone Req</div>
+            <div class="dossier-val">0% Autonomous</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plate">
+        <img src="assets/photo_pisugar_teardown.jpg" alt="PiSugar 3 UPS board and 1200 mAh magnetic polymer battery on the workbench" class="plate-img">
+        <div style="margin-top:0.8rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <span class="mono" style="font-size:0.74rem; color:var(--cyan);">FIG 01 // POWER &amp; RTC SUBSYSTEM ON BENCH</span>
+          <span class="badge badge-amber">PISUGAR 3 + 1200 MAH</span>
+        </div>
+        <p style="font-size:0.86rem; margin:0.4rem 0 0; color:var(--text-muted);">
+          Real workbench teardown before mating the PiSugar 3 UPS under the Raspberry Pi Zero 2 W via spring-loaded pogo pins.
+        </p>
+      </div>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat-box">
+        <div class="stat-figure">64x RAM</div>
+        <div class="stat-label">512 MB vs 8 MB MCU</div>
+        <div class="stat-sub">Unlocks native vector PDF &amp; map rendering</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-figure">960 KB</div>
+        <div class="stat-label">Direct fb0 Frame Blits</div>
+        <div class="stat-sub">Deterministic 600x800 16-bit RGB565</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-figure">14 / 14</div>
+        <div class="stat-label">Failover Contracts</div>
+        <div class="stat-sub">Verified power-loss, OTG &amp; alert queues</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-figure">181 min</div>
+        <div class="stat-label">Logged UPS Discharge</div>
+        <div class="stat-sub">80.4% (3.831 V) to clean 5% halt (3.300 V)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 2: ARCHITECTURE TRADE-OFF MATRIX -->
+  <section class="spread" id="tradeoffs">
+    <div class="spread-head">
+      <h2 class="spread-title">Why Split-Brain Linux Wins: Architecture Trade-Offs</h2>
+      <span class="spread-index">SPREAD 02 // DESIGN BOUNDARIES</span>
+    </div>
+
+    <p style="margin-bottom:1.25rem;">
+      Microcontroller handhelds (like ESP32-S3 LoRa builds) hit a hard 8 MB PSRAM wall the moment you try to rasterize multi-column technical PDFs or topological maps. Conversely, dedicated offline e-readers lack radios and programmable buses. Separating Linux document/radio orchestration from a bistable E-Ink subsystem resolves both constraints cleanly.
+    </p>
+
+    <div class="tradeoff-cards" id="tradeoffCards"></div>
+    <div class="tradeoff-desktop">
+      <table class="bom-table tradeoff-table" aria-label="Architecture comparison across ESP32, Read-Only E-Reader, and Project Codex">
+        <thead>
+          <tr>
+            <th>Engineering Axis</th>
+            <th>ESP32-S3 / T-Deck Class</th>
+            <th>Read-Only Offline E-Reader</th>
+            <th>Project Codex Split-Brain</th>
+          </tr>
+        </thead>
+        <tbody id="tradeoffTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SPREAD 3: HARDWARE ANATOMY & CAD -->
+  <section class="spread" id="anatomy">
+    <div class="spread-head">
+      <h2 class="spread-title">Hardware Anatomy &amp; Exploded CAD Blueprint</h2>
+      <span class="spread-index">SPREAD 03 // MODULAR STACK</span>
+    </div>
+
+    <div class="wired-columns">
+      <div>
+        <p>
+          Each subsystem on the bench handles what its silicon does best: <strong>codex1</strong> runs Linux document compilation, transport arbitration, and state persistence; <strong>PiSugar 3</strong> guarantees clean brownout protection and RTC timekeeping; <strong>RAK19026</strong> owns 915 MHz LoRa and GNSS over pinned USB serial; and the rooted <strong>Nook BNRV300</strong> delivers a sunlight-readable 6.0-inch E-Ink panel backed by its own battery and flash.
+        </p>
+      </div>
+      <aside class="marginalia" aria-label="Verified silicon specifications">
+        <div class="marginalia-item">
+          <div class="marginalia-key">COMPUTE SILICON</div>
+          <div class="marginalia-val mono">RP3A0 SiP • 4x Cortex-A53 @ 1.0 GHz • 512 MB LPDDR2</div>
+        </div>
+        <div class="marginalia-item">
+          <div class="marginalia-key">RF LINK BUDGET</div>
+          <div class="marginalia-val mono">Semtech SX1262 • +22 dBm TX • 153 dB (LongFast SF11)</div>
+        </div>
+        <div class="marginalia-item">
+          <div class="marginalia-key">DISPLAY CONTROLLER</div>
+          <div class="marginalia-val mono">TI OMAP3621 + C64x+ DSP • V220 Waveform • 600x800</div>
+        </div>
+        <div class="marginalia-item">
+          <div class="marginalia-key">POWER &amp; RTC BUS</div>
+          <div class="marginalia-val mono">I2C 0x57 PMU • 0x68 RTC • TI BQ27510-G2 Gauge</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="cad-layout">
+      <div class="plate">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem; flex-wrap:wrap;">
+          <span class="mono" style="font-size:0.75rem; color:var(--cyan);">EXPLODED STACK // TAP PIN 01-05</span>
+          <span class="badge">UNITS: MM</span>
+        </div>
+        <div class="cad-svg-wrap">
+          <svg class="cad-svg" viewBox="0 0 920 470" role="img" aria-label="Interactive exploded CAD blueprint of Project Codex stack">
+            <rect x="10" y="10" width="900" height="450" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>
+            <line x1="210" y1="95" x2="210" y2="385" stroke="rgba(245,158,11,0.55)" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <line x1="400" y1="220" x2="555" y2="220" stroke="rgba(56,189,248,0.55)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <line x1="400" y1="115" x2="555" y2="95" stroke="rgba(56,189,248,0.45)" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <line x1="365" y1="355" x2="555" y2="395" stroke="rgba(52,211,153,0.55)" stroke-width="1.4" stroke-dasharray="4 4"/>
+
+            <g class="cad-node is-selected" data-mod="01" tabindex="0" role="button" aria-label="Inspect 01 Compute Node">
+              <rect class="cad-module-box" x="65" y="65" width="290" height="105" rx="6"/>
+              <rect x="82" y="82" width="52" height="34" fill="none" stroke="rgba(56,189,248,0.6)" stroke-width="1.2"/>
+              <text x="108" y="103" fill="var(--cyan)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">RP3A0</text>
+              <rect x="82" y="122" width="52" height="28" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1"/>
+              <text x="108" y="140" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="8.5" text-anchor="middle">SYN43436</text>
+              <text x="148" y="98" fill="var(--text)" font-family="Space Grotesk" font-size="15" font-weight="700">codex1 • Pi Zero 2 W</text>
+              <text x="148" y="120" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="11">65 x 30 mm • Debian 13 aarch64</text>
+              <text x="148" y="142" fill="var(--cyan)" font-family="IBM Plex Mono" font-size="10.5">USB OTG + 40-Pin GPIO + Wi-Fi/BT</text>
+              <circle class="cad-pin-circle" cx="65" cy="65" r="14"/>
+              <text class="cad-pin-text" x="65" y="65">01</text>
+            </g>
+
+            <g class="cad-node" data-mod="02" tabindex="0" role="button" aria-label="Inspect 02 PiSugar 3 UPS">
+              <rect class="cad-module-box" x="65" y="210" width="290" height="96" rx="6"/>
+              <circle cx="110" cy="258" r="22" fill="none" stroke="rgba(245,158,11,0.7)" stroke-width="1.2"/>
+              <text x="110" y="261" fill="var(--amber)" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">RTC</text>
+              <text x="155" y="242" fill="var(--text)" font-family="Space Grotesk" font-size="15" font-weight="700">PiSugar 3 UPS + LiPo</text>
+              <text x="155" y="262" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="11">65 x 30 mm • 1200 mAh / 4.44 Whr</text>
+              <text x="155" y="282" fill="var(--amber)" font-family="IBM Plex Mono" font-size="10.5">I2C 0x57 / 0x68 • Pogo 5V-2.5A Out</text>
+              <circle class="cad-pin-circle" cx="65" cy="210" r="14"/>
+              <text class="cad-pin-text" x="65" y="210">02</text>
+            </g>
+
+            <g class="cad-node" data-mod="03" tabindex="0" role="button" aria-label="Inspect 03 Codex Radio RAK19026">
+              <rect class="cad-module-box" x="75" y="340" width="270" height="92" rx="6"/>
+              <rect x="92" y="362" width="44" height="44" fill="none" stroke="rgba(52,211,153,0.75)" stroke-width="1.2"/>
+              <text x="114" y="388" fill="var(--emerald)" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">SX1262</text>
+              <text x="150" y="370" fill="var(--text)" font-family="Space Grotesk" font-size="15" font-weight="700">RAK19026 Codex Radio</text>
+              <text x="150" y="390" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="11">55.7 x 33.71 mm • nRF52840 + GNSS</text>
+              <text x="150" y="410" fill="var(--emerald)" font-family="IBM Plex Mono" font-size="10.5">/dev/codex-radio • 2x Sensor + 1x IO</text>
+              <circle class="cad-pin-circle" cx="75" cy="340" r="14"/>
+              <text class="cad-pin-text" x="75" y="340">03</text>
+            </g>
+
+            <g class="cad-node" data-mod="04" tabindex="0" role="button" aria-label="Inspect 04 Nook Tactical E-Ink Surface">
+              <rect class="cad-module-box" x="555" y="45" width="315" height="295" rx="14"/>
+              <rect x="595" y="75" width="235" height="215" rx="3" fill="rgba(241,245,249,0.06)" stroke="rgba(241,245,249,0.55)" stroke-width="1.5"/>
+              <rect x="567" y="125" width="12" height="36" rx="2" fill="none" stroke="var(--cyan)" stroke-width="1.2"/>
+              <rect x="567" y="185" width="12" height="36" rx="2" fill="none" stroke="var(--cyan)" stroke-width="1.2"/>
+              <rect x="846" y="125" width="12" height="36" rx="2" fill="none" stroke="var(--cyan)" stroke-width="1.2"/>
+              <rect x="846" y="185" width="12" height="36" rx="2" fill="none" stroke="var(--cyan)" stroke-width="1.2"/>
+              <rect x="692" y="305" width="42" height="22" rx="4" fill="none" stroke="var(--cyan)" stroke-width="1.2"/>
+              <text x="713" y="320" fill="var(--cyan)" font-family="Space Grotesk" font-size="12" font-weight="700" text-anchor="middle">n</text>
+              <text x="712" y="150" fill="var(--text)" font-family="Space Grotesk" font-size="16" font-weight="700" text-anchor="middle">Nook BNRV300</text>
+              <text x="712" y="174" fill="var(--cyan)" font-family="IBM Plex Mono" font-size="11.5" text-anchor="middle">6.0" E Ink Pearl • 600x800</text>
+              <text x="712" y="196" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10.5" text-anchor="middle">165 x 127 mm • /dev/graphics/fb0</text>
+              <text x="712" y="218" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10.5" text-anchor="middle">TI OMAP3621 + Neonode zForce IR</text>
+              <text x="712" y="242" fill="var(--amber)" font-family="IBM Plex Mono" font-size="10.5" text-anchor="middle">1434 mAh • BQ27510 Fuel Gauge</text>
+              <circle class="cad-pin-circle" cx="555" cy="45" r="14"/>
+              <text class="cad-pin-text" x="555" y="45">04</text>
+            </g>
+
+            <g class="cad-node" data-mod="05" tabindex="0" role="button" aria-label="Inspect 05 Codex Glyph Companion Display">
+              <rect class="cad-module-box" x="555" y="365" width="315" height="68" rx="6"/>
+              <text x="580" y="394" fill="var(--text)" font-family="Space Grotesk" font-size="14" font-weight="700">Codex Glyph Companion</text>
+              <text x="580" y="415" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="11">/dev/codex-glyph • Atomic Radio Snapshot</text>
+              <circle class="cad-pin-circle" cx="555" cy="365" r="14"/>
+              <text class="cad-pin-text" x="555" y="365">05</text>
+            </g>
+            <text x="26" y="448" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10">DWG NO: CODEX-POC1-REV4 • UNITS: MM • BUS: USB/I2C/RF</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="plate" id="moduleDossier" aria-live="polite">
+        <div class="hscroll-row">
+          <button type="button" class="btn btn-compact btn-active mod-tab" data-mod="01">01 Pi</button>
+          <button type="button" class="btn btn-compact mod-tab" data-mod="02">02 PiSugar</button>
+          <button type="button" class="btn btn-compact mod-tab" data-mod="03">03 Radio</button>
+          <button type="button" class="btn btn-compact mod-tab" data-mod="04">04 Nook</button>
+          <button type="button" class="btn btn-compact mod-tab" data-mod="05">05 Glyph</button>
+        </div>
+        <div id="dossierContent"></div>
+      </div>
+    </div>
+
+    <div class="bom-wrap">
+      <table class="bom-table" aria-label="Hardware Bill of Materials and Bus Ledger">
+        <thead>
+          <tr>
+            <th>Pin</th>
+            <th>Subsystem</th>
+            <th>Hardware</th>
+            <th>Dimensions</th>
+            <th>Primary Interface</th>
+            <th>Power Profile</th>
+          </tr>
+        </thead>
+        <tbody id="bomBody"></tbody>
+      </table>
+    </div>
+
+    <div class="dual-plates" style="margin-top:1.35rem;">
+      <div class="plate">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.7rem; flex-wrap:wrap;">
+          <span class="mono" style="font-size:0.75rem; color:var(--cyan);">CAD PLATE // RAK19026 MECHANICAL ENVELOPE</span>
+          <span class="badge">55.7 x 33.71 MM</span>
+        </div>
+        <img src="assets/cad_rak19026_blueprint.png" alt="Dark blueprint mechanical CAD dimensions of RAK19026 WisMesh board" class="plate-img" loading="lazy">
+        <p style="font-size:0.84rem; color:var(--text-muted); margin:0.65rem 0 0;">
+          Verified orthographic datasheet footprint showing 7.6 mm Z-height envelope and U.FL RF feed positions for LoRa, BLE, and GNSS.
+        </p>
+      </div>
+
+      <div class="plate">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.7rem; flex-wrap:wrap;">
+          <span class="mono" style="font-size:0.75rem; color:var(--amber);">TEARDOWN // PISUGAR 3 HARDWARE PINS</span>
+          <span class="badge badge-amber">TAP PINS 1-5</span>
+        </div>
+        <div class="pin-overlay-wrap" id="pisugarTeardown">
+          <img src="assets/photo_pisugar_pcb.jpg" alt="Macro photograph of PiSugar 3 PCB with numbered hardware callout pins" class="plate-img" loading="lazy">
+        </div>
+        <div id="pisugarPinDetail" style="margin-top:0.8rem; padding:0.75rem; background:var(--bg-inset); border:1px solid var(--border); font-size:0.85rem;" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 4: NERVOUS SYSTEM & RF SILENCE -->
+  <section class="spread" id="nervous-system">
+    <div class="spread-head">
+      <h2 class="spread-title">The Nervous System, Serial Broker &amp; RF Silence</h2>
+      <span class="spread-index">SPREAD 04 // PROTOCOLS &amp; OPSEC</span>
+    </div>
+
+    <div class="bus-grid">
+      <div class="plate">
+        <div class="hscroll-row">
+          <button type="button" class="btn btn-compact btn-active bus-btn" data-bus="power">Compute &lt;-&gt; Power</button>
+          <button type="button" class="btn btn-compact bus-btn" data-bus="radio">Compute &lt;-&gt; Radio</button>
+          <button type="button" class="btn btn-compact bus-btn" data-bus="eink">Compute &lt;-&gt; Nook</button>
+          <button type="button" class="btn btn-compact bus-btn" data-bus="portal">Phone &lt;-&gt; Fleet</button>
+        </div>
+
+        <svg class="cad-svg" viewBox="0 0 760 330" role="img" aria-label="Interactive signal flow schematic between codex1, PiSugar 3, RAK19026, Nook, Glyph, and Phone">
+          <path id="trace-power" class="bus-trace is-active" d="M 380 125 L 380 230"/>
+          <path id="trace-radio" class="bus-trace" d="M 270 85 L 175 85 L 175 190"/>
+          <path id="trace-eink" class="bus-trace" d="M 490 85 L 605 85"/>
+          <path id="trace-portal" class="bus-trace" d="M 490 110 L 605 225"/>
+
+          <rect x="270" y="45" width="220" height="80" rx="6" fill="var(--bg-inset)" stroke="var(--cyan)" stroke-width="2"/>
+          <text x="380" y="76" fill="var(--text)" font-family="Space Grotesk" font-size="15" font-weight="700" text-anchor="middle">codex1 (Pi Zero 2 W)</text>
+          <text x="380" y="96" fill="var(--cyan)" font-family="IBM Plex Mono" font-size="10.5" text-anchor="middle">codex-ui.service • Broker FSM</text>
+          <text x="380" y="113" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">Atomic Snapshot + Pillow Renderer</text>
+
+          <rect x="265" y="230" width="230" height="72" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="380" y="258" fill="var(--text)" font-family="Space Grotesk" font-size="14" font-weight="700" text-anchor="middle">PiSugar 3 UPS + RTC</text>
+          <text x="380" y="278" fill="var(--amber)" font-family="IBM Plex Mono" font-size="10.5" text-anchor="middle">I2C 0x57/0x68 • TCP :8423</text>
+
+          <rect x="30" y="45" width="180" height="70" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="120" y="73" fill="var(--text)" font-family="Space Grotesk" font-size="14" font-weight="700" text-anchor="middle">RAK19026 Radio</text>
+          <text x="120" y="94" fill="var(--emerald)" font-family="IBM Plex Mono" font-size="10.5" text-anchor="middle">/dev/codex-radio • 915 MHz</text>
+
+          <rect x="30" y="190" width="180" height="68" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="120" y="218" fill="var(--text)" font-family="Space Grotesk" font-size="14" font-weight="700" text-anchor="middle">Codex Glyph</text>
+          <text x="120" y="238" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">/dev/codex-glyph (JSON feed)</text>
+
+          <rect x="550" y="40" width="185" height="90" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="642" y="69" fill="var(--text)" font-family="Space Grotesk" font-size="14" font-weight="700" text-anchor="middle">Nook BNRV300</text>
+          <text x="642" y="89" fill="var(--cyan)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">USB OTG / Wi-Fi / Field AP</text>
+          <text x="642" y="108" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">fb0 blits &lt;-&gt; getevent input</text>
+
+          <rect x="550" y="190" width="185" height="82" rx="6" fill="var(--bg-inset)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="642" y="220" fill="var(--text)" font-family="Space Grotesk" font-size="14" font-weight="700" text-anchor="middle">Operator Phone</text>
+          <text x="642" y="240" fill="var(--cyan)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">Portal :8080 + BT PAN bnep0</text>
+          <text x="642" y="258" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">Zero-terminal setup &amp; tether</text>
+        </svg>
+      </div>
+
+      <div class="plate" id="busInspector" aria-live="polite"></div>
+    </div>
+
+    <p class="swipe-hint" style="margin-top:1.15rem;">Swipe horizontally to trace the 4-stage packet pipeline &rarr;</p>
+    <div class="swipe-strip" style="margin-top:0.5rem;" aria-label="Four-stage off-grid alert pipeline">
+      <div class="swipe-card">
+        <div class="step-num mono" style="color:var(--amber);font-size:0.74rem;margin-bottom:0.3rem;">01 // 915 MHZ LORA RX</div>
+        <h3 style="font-size:1.02rem; margin-bottom:0.35rem;">Radio Packet Lands</h3>
+        <p style="font-size:0.85rem; margin:0; color:var(--text-muted);">
+          SX1262 receives an encrypted Channel 3 frame or priority alert and streams binary StreamAPI protobufs (<code>0x94 0xC3</code>) over pinned USB serial.
+        </p>
+      </div>
+      <div class="swipe-card">
+        <div class="step-num mono" style="color:var(--amber);font-size:0.74rem;margin-bottom:0.3rem;">02 // ATOMIC SNAPSHOT</div>
+        <h3 style="font-size:1.02rem; margin-bottom:0.35rem;">Single Broker Writes</h3>
+        <p style="font-size:0.85rem; margin:0; color:var(--text-muted);">
+          <code>codex-ui.service</code> publishes an atomic JSON snapshot so Codex Glyph and E-Ink renderers read live node telemetry with zero port collisions.
+        </p>
+      </div>
+      <div class="swipe-card">
+        <div class="step-num mono" style="color:var(--amber);font-size:0.74rem;margin-bottom:0.3rem;">03 // ON-DEVICE RENDER</div>
+        <h3 style="font-size:1.02rem; margin-bottom:0.35rem;">Pillow Builds 960 KB</h3>
+        <p style="font-size:0.85rem; margin:0; color:var(--text-muted);">
+          Python Pillow draws crisp 18px+ monochrome UI directly inside 415 MB RAM on codex1 and converts to vectorized 16-bit RGB565 bytes.
+        </p>
+      </div>
+      <div class="swipe-card">
+        <div class="step-num mono" style="color:var(--amber);font-size:0.74rem;margin-bottom:0.3rem;">04 // DIRECT FB0 BLIT</div>
+        <h3 style="font-size:1.02rem; margin-bottom:0.35rem;">Hardware Waveform</h3>
+        <p style="font-size:0.85rem; margin:0; color:var(--text-muted);">
+          Binary-safe <code>dd</code> writes 960,000 bytes to <code>/dev/graphics/fb0</code> and pulses <code>epd_refresh</code>—or queues on codex1 if Nook Wi-Fi is asleep.
+        </p>
+      </div>
+    </div>
+
+    <div class="plate rf-kill-plate">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <h3 style="font-size:1.18rem;">RF Silence, Hard Kill-Switch Rail &amp; OPSEC Isolation</h3>
+        <span class="badge badge-emerald">EMISSION CONTROL</span>
+      </div>
+      <div class="rf-kill-grid">
+        <div>
+          <div class="mono" style="font-size:0.74rem; color:var(--amber); margin-bottom:0.25rem;">01 // PHYSICAL RADIO RAIL</div>
+          <p style="font-size:0.86rem; margin:0; color:var(--text-muted);">
+            RAK19026 includes an onboard physical battery disconnect switch, and the USB 5V VBUS feed from codex1 breaks cleanly for a single-throw hardware kill switch that cuts all LoRa/GNSS power regardless of firmware state.
+          </p>
+        </div>
+        <div>
+          <div class="mono" style="font-size:0.74rem; color:var(--amber); margin-bottom:0.25rem;">02 // 0 MA SURFACE RF SLEEP</div>
+          <p style="font-size:0.86rem; margin:0; color:var(--text-muted);">
+            In Standalone Survival Mode and between Fibonacci check-ins, the Nook executes <code>ifconfig tiwlan0 down</code>—emitting zero Wi-Fi probe frames while remaining 100% responsive as an offline PDF/manual reader.
+          </p>
+        </div>
+        <div>
+          <div class="mono" style="font-size:0.74rem; color:var(--amber); margin-bottom:0.25rem;">03 // ZERO PUBLIC GPS LEAKS</div>
+          <p style="font-size:0.86rem; margin:0; color:var(--text-muted);">
+            Channel 0 (<code>LongFast</code>) enforces <code>positionPrecision: 0</code>. All fleet roll calls, telemetry probes, and GPS coordinates stay locked on AES-256 encrypted Channel 3 in <code>CLIENT_MUTE</code> role.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 5: LIVE E-INK PROOF (REAL PDFS + SURVIVAL + MESH) -->
+  <section class="spread" id="live-eink">
+    <div class="spread-head">
+      <h2 class="spread-title">Live Hardware Surface: Real PDFs, Survival &amp; Mesh UI</h2>
+      <span class="spread-index">SPREAD 05 // 600x800 VERIFIED CAPTURES</span>
+    </div>
+
+    <div class="hscroll-row" id="screenSwitcher" aria-label="E-Ink screen selector"></div>
+
+    <div class="nook-showcase">
+      <div class="nook-rig">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+          <span class="mono" style="font-size:0.72rem; color:var(--cyan);">BNRV300 // TAP BEZEL KEYS OR SCREENS</span>
+          <span class="badge badge-emerald">600x800</span>
+        </div>
+        <div class="nook-bezel-row">
+          <div class="bezel-col">
+            <button type="button" class="hw-key" data-key="lu" title="Left Upper Bezel 019c">PREV 019c</button>
+            <button type="button" class="hw-key" data-key="ll" title="Left Lower Bezel 008b">TOP 008b</button>
+          </div>
+          <div class="nook-screen-well">
+            <img id="nookScreenImg" src="assets/ui_pdf_manual.png" alt="Real hardware-verified 600x800 E-Ink screen capture">
+          </div>
+          <div class="bezel-col">
+            <button type="button" class="hw-key" data-key="ru" title="Right Upper Bezel 0197">NEXT 0197</button>
+            <button type="button" class="hw-key" data-key="rl" title="Right Lower Bezel 009e">END 009e</button>
+          </div>
+        </div>
+        <div class="nook-bottom-keys">
+          <button type="button" class="nook-n-btn hw-key-flat" data-key="home" title="Front 'n' Key 0066">n</button>
+          <button type="button" class="nook-pwr-btn hw-key-flat" data-key="pwr" title="Rear Power Key 0074">PWR 0074</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="plate" id="screenDetails" aria-live="polite"></div>
+
+        <div class="plate" style="margin-top:1rem;" id="keyReadout" aria-live="polite">
+          <div class="mono" style="font-size:0.72rem; color:var(--amber);">TACTILE HARDWARE INPUT INSPECTOR</div>
+          <p style="margin:0.35rem 0 0; font-size:0.87rem;">
+            Tap any bezel button, the front <code>n</code> key, or the rear Power button on the diagram to inspect its Linux <code>/dev/input</code> node and hex keycode.
+          </p>
+        </div>
+
+        <div class="portal-pair">
+          <img src="assets/ui_wifi_portal.png" alt="Mobile-friendly dark Wi-Fi and Bluetooth PAN control portal" loading="lazy">
+          <div>
+            <span class="badge">ZERO-TERMINAL CONTROL</span>
+            <h3 style="font-size:1.1rem; margin:0.45rem 0 0.35rem;">Operator Browser Provisioning</h3>
+            <p style="font-size:0.86rem; margin:0; color:var(--text-muted);">
+              Non-technical operators manage Wi-Fi onboarding, inspect PiSugar and Nook battery states, and pair Bluetooth cellular backhaul from a clean phone UI—never touching SSH or config files.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 6: BENCH-VERIFIED PROOF -->
+  <section class="spread" id="bench-proof">
+    <div class="spread-head">
+      <h2 class="spread-title">Bench-Verified Proof: Contracts, Discharge &amp; Gotchas</h2>
+      <span class="spread-index">SPREAD 06 // EMPIRICAL DATA</span>
+    </div>
+
+    <blockquote class="pull-quote">
+      "When the compute node loses power, the display does not go blank—it seals itself into 0 mA survival mode and holds your exact manual page."
+    </blockquote>
+
+    <p style="margin-bottom:1.15rem; font-size:0.94rem;">
+      System resilience is backed by an automated Python contract suite (<strong>26/26</strong> disconnect-matrix and E-Ink typography/RGB565 compliance tests passing in <code>0.51s</code>) alongside physical bench discharge logging.
+    </p>
+
+    <div class="matrix-grid">
+      <div class="plate">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem; flex-wrap:wrap;">
+          <span class="mono" style="font-size:0.75rem; color:var(--cyan);">14-SCENARIO DISCONNECT &amp; POWER MATRIX</span>
+          <span class="badge badge-emerald">CONTRACT VERIFIED</span>
+        </div>
+        <div class="hscroll-row">
+          <button type="button" class="btn btn-compact btn-active cat-btn" data-cat="all">All 14</button>
+          <button type="button" class="btn btn-compact cat-btn" data-cat="power">Power &amp; Shutdown</button>
+          <button type="button" class="btn btn-compact cat-btn" data-cat="failover">Off-Grid Failover</button>
+          <button type="button" class="btn btn-compact cat-btn" data-cat="usb">USB Hot-Plug</button>
+          <button type="button" class="btn btn-compact cat-btn" data-cat="standby">Standby &amp; Alerts</button>
+        </div>
+        <div class="scenario-list" id="scenarioList"></div>
+      </div>
+
+      <div class="plate scenario-desktop-panel" id="scenarioDetail" aria-live="polite"></div>
+    </div>
+
+    <div class="charts-row" style="margin-top:1.35rem;">
+      <div class="plate">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.7rem; flex-wrap:wrap;">
+          <span class="mono" style="font-size:0.75rem; color:var(--emerald);">EMPIRICAL BATTERY DISCHARGE // NOV 10 LOG</span>
+          <span class="badge badge-emerald">181 SAMPLES</span>
+        </div>
+        <div id="batteryChartWrap"></div>
+        <div style="margin-top:0.7rem; display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
+          <label for="battScrubber" class="mono" style="font-size:0.74rem; color:var(--text-muted);">Scrub Sample:</label>
+          <input id="battScrubber" type="range" min="0" max="45" value="45" style="flex:1; min-height:36px; accent-color:var(--cyan);">
+        </div>
+        <div id="battReadout" class="mono" style="margin-top:0.6rem; padding:0.6rem 0.75rem; background:var(--bg-inset); border:1px solid var(--border); font-size:0.8rem;" aria-live="polite"></div>
+      </div>
+
+      <div class="plate">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.7rem; flex-wrap:wrap;">
+          <span class="mono" style="font-size:0.75rem; color:var(--amber);">FIBONACCI STANDBY BACKOFF &amp; QUEUED ALERTS</span>
+          <span class="badge badge-amber">0 MA BETWEEN SYNCS</span>
+        </div>
+        <div id="fibChartWrap"></div>
+        <div id="fibReadout" style="margin-top:0.7rem; padding:0.6rem 0.75rem; background:var(--bg-inset); border:1px solid var(--border); font-size:0.84rem;" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2rem; margin-bottom:0.5rem; font-size:1.3rem;">Hardware Gotchas Solved on the Bench</h3>
+    <p class="swipe-hint">Swipe horizontally to read all 4 bench fixes &rarr;</p>
+    <div class="swipe-strip two-col-desktop">
+      <div class="swipe-card">
+        <span class="badge badge-amber">NOOK EPDC</span>
+        <h4 style="font-size:1.02rem; margin:0.45rem 0 0.3rem;">Halting Android Without Killing the Waveform Engine</h4>
+        <p style="font-size:0.86rem; margin:0; color:var(--text-muted);">
+          BNRV300 has zero SPI display chips—it drives E-Ink through an on-SoC C64x+ DSP daemon (<code>omap-edpd.elf</code>). Halting Zygote/SurfaceFlinger frees <code>/dev/graphics/fb0</code> while keeping the DSP alive for EPDC hardware pulses.
+        </p>
+      </div>
+      <div class="swipe-card">
+        <span class="badge badge-amber">PI ZERO 2 W RF</span>
+        <h4 style="font-size:1.02rem; margin:0.45rem 0 0.3rem;">Fixing Suppressed Wi-Fi Scans &amp; WPA3 Stalls</h4>
+        <p style="font-size:0.86rem; margin:0; color:var(--text-muted);">
+          Synaptics <code>brcmfmac</code> suppresses off-channel scans while associated and stalls on WPA3/PMF transitions. Masking firmware offload flags (<code>0x82000</code>), locking WPA2-CCMP, and forcing <code>iw dev wlan0 scan</code> restored clean roaming.
+        </p>
+      </div>
+      <div class="swipe-card">
+        <span class="badge badge-amber">FRAMEBUFFER DMA</span>
+        <h4 style="font-size:1.02rem; margin:0.45rem 0 0.3rem;">Eliminating Sawtooth Pixel Shearing</h4>
+        <p style="font-size:0.86rem; margin:0; color:var(--text-muted);">
+          Piping raw 16-bit pixels across interactive TTY sessions translates <code>0x0A</code> bytes into <code>0x0D 0x0A</code>, skewing every scanline. All frame transfers now use binary-safe <code>dd</code> counts and direct <code>adb pull</code> paths.
+        </p>
+      </div>
+      <div class="swipe-card">
+        <span class="badge badge-amber">SERIAL &amp; USB</span>
+        <h4 style="font-size:1.02rem; margin:0.45rem 0 0.3rem;">Zero Port Swaps or DTR Board Resets</h4>
+        <p style="font-size:0.86rem; margin:0; color:var(--text-muted);">
+          Udev serial rules pin <code>/dev/codex-radio</code> and <code>/dev/codex-glyph</code> across reboots, while disabling <code>termios.HUPCL</code> prevents Python serial opens from dropping the nRF52840 into DFU mode.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 7: REAL HARDWARE GALLERY & MODULAR SEAMS -->
+  <section class="spread" id="workbench">
+    <div class="spread-head">
+      <h2 class="spread-title">Bench Hardware Photography &amp; Modular Seams</h2>
+      <span class="spread-index">SPREAD 07 // 14 REAL PLATES</span>
+    </div>
+
+    <div class="hscroll-row" id="galleryFilters">
+      <button type="button" class="btn btn-compact btn-active gal-btn" data-gcat="all">All (14)</button>
+      <button type="button" class="btn btn-compact gal-btn" data-gcat="power">Power &amp; UPS (7)</button>
+      <button type="button" class="btn btn-compact gal-btn" data-gcat="radio">WisBlock IO (3)</button>
+      <button type="button" class="btn btn-compact gal-btn" data-gcat="cad">Interconnects &amp; CAD (4)</button>
+    </div>
+
+    <p class="swipe-hint">Swipe horizontally and tap any plate to inspect full resolution &rarr;</p>
+    <div class="gallery-track" id="galleryGrid"></div>
+
+    <h3 style="margin-top:2.2rem; margin-bottom:0.45rem; font-size:1.35rem;">Modular Engineering Seams Ready for Next Iteration</h3>
+    <p style="color:var(--text-muted); margin-bottom:0;">
+      With the core Linux PDF pipeline, serial radio broker, and failover contracts proven on the bench, four hardware seams are cleanly decoupled for iteration:
+    </p>
+
+    <div class="horizons-grid">
+      <div class="horizon-cell">
+        <span class="badge">OPEN WISBLOCK SLOTS</span>
+        <h4 style="font-size:1rem; margin:0.55rem 0 0.3rem;">Sensors, Audio &amp; Solar</h4>
+        <p style="font-size:0.85rem; margin:0; color:var(--text-muted);">
+          RAK19026 exposes two 24-pin sensor slots, one 40-pin IO slot (bench-checked with RAK13800 Ethernet), and a 5 V OVP solar input.
+        </p>
+      </div>
+      <div class="horizon-cell">
+        <span class="badge">DISPLAY-AGNOSTIC</span>
+        <h4 style="font-size:1rem; margin:0.55rem 0 0.3rem;">4.26"-8" Monochrome Panels</h4>
+        <p style="font-size:0.85rem; margin:0; color:var(--text-muted);">
+          Vectorized RGB565 generation and Pillow layout templates decouple cleanly from the 6.0-inch Nook for candidate SPI or parallel e-paper displays.
+        </p>
+      </div>
+      <div class="horizon-cell">
+        <span class="badge">KILL-SWITCH &amp; INPUT</span>
+        <h4 style="font-size:1rem; margin:0.55rem 0 0.3rem;">QWERTY &amp; Physical RF Cut</h4>
+        <p style="font-size:0.85rem; margin:0; color:var(--text-muted);">
+          Aggregate <code>getevent</code> dispatch and the isolated radio USB/battery rail accept direct-wired QWERTY matrices and a hard RF kill toggle.
+        </p>
+      </div>
+      <div class="horizon-cell">
+        <span class="badge">EMPIRICAL SIZING</span>
+        <h4 style="font-size:1rem; margin:0.55rem 0 0.3rem;">V2 Battery &amp; Shell Envelopes</h4>
+        <p style="font-size:0.85rem; margin:0; color:var(--text-muted);">
+          Logged 181-minute 1200 mAh discharge curves paired with 3000 mAh 18650 cells and STEP/STL footprints remove guesswork from V2 power sizing.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Accessible Lightbox Modal -->
+<div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.85rem; margin-bottom:0.75rem;">
+      <div>
+        <span class="badge" id="modalTag">BENCH</span>
+        <h3 id="modalTitle" style="font-size:1.15rem; margin-top:0.3rem;">Photo</h3>
+      </div>
+      <button type="button" class="btn btn-compact" id="modalClose">Close (Esc)</button>
+    </div>
+    <img id="modalImg" class="modal-img" src="" alt="">
+    <p id="modalCaption" style="margin:0.75rem 0 0.85rem; font-size:0.9rem;"></p>
+    <div style="display:flex; justify-content:space-between; gap:0.75rem;">
+      <button type="button" class="btn btn-compact" id="modalPrev">Previous</button>
+      <button type="button" class="btn btn-compact" id="modalNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const TRADEOFFS = [{"axis": "Working RAM & OS", "esp": "8 MB PSRAM / FreeRTOS-Arduino", "ereader": "512 MB+ / Custom Locked Linux", "codex": "512 MB LPDDR2 / 64-bit Debian 13 Linux"}, {"axis": "Vector PDFs & Diagrams", "esp": "Blocked by 8 MB RAM ceiling; forces pre-baked bitmaps", "ereader": "Native PDF & EPUB rendering", "codex": "Native Poppler/Pillow pipeline renders PDFs & guides locally"}, {"axis": "Off-Grid 915 MHz LoRa", "esp": "Integrated SX1262 (Meshtastic)", "ereader": "Zero RF / 100% read-only", "codex": "Dedicated RAK19026 (nRF52840 + SX1262 + GNSS)"}, {"axis": "RF Silence & Kill Switch", "esp": "Software sleep unless board rail cut", "ereader": "Passive only (no transmit)", "codex": "Physical radio battery switch + 0 mA Wi-Fi-off survival mode"}, {"axis": "Display & Sunlight Clarity", "esp": "2.1\"-3.1\" cramped 320x240", "ereader": "4.26\"-6.0\" E-Paper", "codex": "6.0\" 600x800 E Ink Pearl (scales cleanly to 4.26\"-8\" panels)"}, {"axis": "Compute Power Failure", "esp": "Device goes dead immediately", "ereader": "N/A (single domain)", "codex": "Nook seals into 0 mA Standalone Reader; keeps active page"}];
+  const MODULES = [{"id": "01", "name": "Compute Node (codex1)", "hw": "Raspberry Pi Zero 2 W Rev 1.0", "dims": "65 x 30 mm", "bus": "USB CDC-ACM / I2C / SDIO / UART0", "power": "~350 mA typical @ 5V via pogo bus", "summary": "Quad-core 64-bit Cortex-A53 at 1.0 GHz running Debian 13 (aarch64) in 512 MB RAM. Hosts the Master Coordinator FSM, exclusive Meshtastic serial broker, Tri-Modal transport failover, Wi-Fi provisioning portal, and standalone Pillow 600x800 renderers.", "verified": "Live systemd daemon rendering PDFs, maps, and HUD frames locally in 415 MB usable RAM with zero workstation dependency."}, {"id": "02", "name": "Power & Hardware RTC", "hw": "PiSugar 3 UPS + 1200 mAh LiPo", "dims": "65 x 30 mm", "bus": "I2C 0x57 (PMU) / 0x68 (RTC) + TCP :8423", "power": "4.44 Whr cell, 5V-2.5A pogo out, USB-C 3A in", "summary": "Underside UPS mating via spring-loaded pogo pins. Provides hardware anti-mistouch, optional 80% (~3.8 V) battery longevity cap, DS3231-compatible RTC, 30-sample rolling voltage telemetry, and graceful 5% Linux auto-shutdown.", "verified": "181-minute logged bench discharge from 80.4% (3.831 V) to clean 5% halt at 4.1% (3.300 V) with zero filesystem corruption."}, {"id": "03", "name": "Codex Radio (LoRa + GNSS)", "hw": "RAK19026 WisMesh Base (RAK4630 Core)", "dims": "55.7 x 33.71 mm", "bus": "USB /dev/codex-radio (StreamAPI 115200)", "power": "nRF52840 ~4.23 uA sleep, SX1262 +22 dBm TX", "summary": "Integrated Nordic nRF52840 + Semtech SX1262 915 MHz LoRa radio, u-blox ZOE-M8Q GNSS, and ST LIS3DH accelerometer. Includes physical battery disconnect switch plus 2x WisBlock sensor slots and 1x 40-pin IO slot.", "verified": "Meshtastic 2.7.26 firmware with PKC keys, udev serial pinning, private AES-256 Channel 3 routing, and single-broker atomic JSON snapshots."}, {"id": "04", "name": "Tactical E-Ink Surface", "hw": "Rooted Nook Simple Touch (BNRV300)", "dims": "165 x 127 x 12 mm (6.0\" Pearl)", "bus": "USB OTG / Wi-Fi / CodexFieldNet AP (ADB)", "power": "1434 mAh cell, TI BQ27510 fuel gauge, 0 mA RF sleep", "summary": "600x800 E Ink Pearl panel driven directly by TI OMAP3621 + C64x+ DSP waveform engine with Android SurfaceFlinger halted. Symmetrical bezel buttons, front 'n' key, rear power key, and Neonode IR touch stream back via aggregate getevent.", "verified": "960,000-byte binary-safe RGB565 blits, bistable offline reader mode, and 14/14 disconnect/power-loss matrix scenarios."}, {"id": "05", "name": "Companion Status Display", "hw": "Codex Glyph USB Screen", "dims": "Compact bezel module", "bus": "Pinned /dev/codex-glyph (BLE fallback)", "power": "Low-draw USB accessory rail", "summary": "Dedicated companion readout consuming the exact same atomic radio snapshot JSON emitted by the coordinator broker\u2014displaying live node counts, SNR, and incoming alerts even when the primary E-Ink display is stowed in Deep Hibernate.", "verified": "Decoupled snapshot architecture eliminates USB serial port contention with Codex Radio."}];
+  const PISUGAR_PINS = [{"id": "1", "x": 65, "y": 38, "title": "USB-C PD Input (5V / 3A)", "detail": "E-mark compatible charging input feeding the onboard PMU with hardware 80% (~3.8 V) longevity protection option."}, {"id": "2", "x": 48, "y": 42, "title": "STM/PMU & DS3231-Style RTC", "detail": "Manages I2C 0x57 power registers, 0x68 hardware alarm clock, anti-mistouch button logic, and soft poweroff scripts."}, {"id": "3", "x": 26, "y": 64, "title": "Gold Spring Pogo Bus", "detail": "Solderless underside power and I2C pogo pins mating directly to the Raspberry Pi Zero 2 W test pads."}, {"id": "4", "x": 37, "y": 54, "title": "CR1220 RTC Coin Cell Holder", "detail": "Maintains off-grid RTC timekeeping even when the main LiPo battery is completely depleted or disconnected."}, {"id": "5", "x": 91, "y": 58, "title": "1200 mAh Magnetic LiPo Pack", "detail": "4.44 Whr removable polymer cell; powered codex1 for 181 logged minutes in the Nov 10 bench discharge run."}];
+  const BUS_LINKS = {"power": {"title": "Compute <-> Power & RTC Bus", "proto": "I2C (0x57 PMU / 0x68 RTC) + Local TCP :8423", "throughput": "30-sample (15s) rolling voltage average", "detail": "codex1 polls PiSugar 3 over localhost TCP (:8423) for smoothed cell percentage, voltage, charging state, and die temperature. At <= 5% remaining, codex1 executes a pre-poweroff handshake with the Nook before halting Linux\u2014preventing SD corruption.", "resilience": "Watchdog + delayed shutdown script cuts the 5V rail only after filesystem sync and Nook Wi-Fi shutdown."}, "radio": {"title": "Compute <-> Codex Radio Broker", "proto": "Udev-Pinned USB Serial (/dev/codex-radio) -> StreamAPI (0x94 0xC3)", "throughput": "115,200 baud binary protobuf framing (233 B max LoRa payload)", "detail": "Meshtastic USB StreamAPI breaks if two processes open the port concurrently. codex-ui.service holds exclusive serial ownership with termios.HUPCL disabled (preventing DTR resets) and writes an atomic JSON snapshot for Nook HUD, Fleet Map, and Codex Glyph.", "resilience": "OPSEC policy binds Roll Call and Ping triggers to private AES-256 Channel 3, keeping Channel 0 silent during solo field travel."}, "eink": {"title": "Compute <-> Tactical E-Ink Surface", "proto": "Tri-Modal Transport (USB OTG -> Shared Wi-Fi -> CodexFieldNet AP)", "throughput": "960,000 B raw RGB565 frames via binary-safe dd + EPDC pulse", "detail": "Tier 1 wired USB OTG auto-reclaims the Nook in <2s. Unplugging wakes tiwlan0 seamlessly onto shared Wi-Fi (resolved via kernel ARP MAC table) or codex1's autonomous CodexFieldNet hotspot. SurfaceFlinger stays halted while omap-edpd.elf drives the C64x+ DSP waveform.", "resilience": "Aggregate getevent listener reads bezel buttons, front 'n', rear power, and Neonode IR touch concurrently; local flash preserves reading if the link drops."}, "portal": {"title": "Operator Phone <-> Field Fleet", "proto": "Mobile Web Portal (:8080) + Bluetooth PAN (bnep0)", "throughput": "PBKDF2 SHA-1 hashed credential sync across fleet", "detail": "A WCAG-AA mobile browser portal exposes Wi-Fi scanning, battery telemetry, and Bluetooth PAN (bnep0) cellular tethering\u2014keeping the Pi's single 2.4 GHz Wi-Fi radio (wlan0) 100% dedicated to the Nook display hotspot without channel-switching lag.", "resilience": "New Wi-Fi credentials entered via phone or Nook virtual keyboard are PBKDF2-hashed and mirrored across both devices automatically."}};
+  const EINK_SCREENS = [{"id": "pdf_manual", "label": "PDF Manual", "file": "ui_pdf_manual", "badge": "PDF RENDER \u2022 P.1/14", "desc": "Real multi-page technical PDF compiled natively into deterministic 600x800 RGB565 pages\u2014preserving embedded hardware diagrams, breadcrumbs, and typography impossible on 8 MB ESP32 boards.", "specs": "Vector PDF -> 600x800 RGB565 \u2022 Middle-column whitespace pagination \u2022 Local flash storage"}, {"id": "field_guide", "label": "Field Guide", "file": "ui_field_guide", "badge": "35-PAGE GUIDE", "desc": "Dense operational LoRa RF manual rendered with inline monospace frequency pills, bold headings, and >=18px body text floor tuned for reflective 167 PPI E-Ink.", "specs": "Bold 18px+ stroke floor \u2022 Zero hairline fonts \u2022 Instant local bezel page turns"}, {"id": "launcher", "label": "Master Launcher", "file": "ui_launcher", "badge": "600x800 \u2022 6 TILES", "desc": "Full-screen root navigation dashboard eliminating persistent status bars. Six large touch tiles launch Field Manuals, Briefings, Mesh Comms, Sensors & Power, Lab Diagnostics, and System controls.", "specs": "Solid #000 knockout badges >=16px \u2022 Touch hitboxes mapped to /dev/input/event2"}, {"id": "library", "label": "Offline Library", "file": "ui_library", "badge": "CARD INDEX", "desc": "Touch-selectable document cards with page counts and Reading State Memory\u2014resuming exact page positions across reboots and flagging updated manuals.", "specs": "Persistent reading_state.json \u2022 Survives total compute node power loss"}, {"id": "standalone", "label": "0 mA Survival", "file": "ui_standalone", "badge": "STANDALONE \u2022 0 MA RF", "desc": "Entered automatically on compute shutdown handshake or after 180s hysteresis if power is yanked. Disables tiwlan0 (0 mA RF draw) and keeps the full manual library readable on-device.", "specs": "42px inverted top reconnect banner \u2022 Tap banner or press 'n' for 20s probe"}, {"id": "mesh_hud", "label": "Meshtastic HUD", "file": "ui_mesh_hud", "badge": "915 MHZ LORA", "desc": "Live 4-node fleet telemetry (SNR, hop counts, node battery, last-heard age), rolling RF packet log, and one-tap Canned Quick-Actions (Roll Call, Fleet Ping, Channel Cycle).", "specs": "Rendered on codex1 via Pillow \u2022 Zero software keyboard required for field check-ins"}, {"id": "fleet_map", "label": "Vector Fleet Map", "file": "ui_fleet_map", "badge": "MULTI-ZOOM", "desc": "Pre-rendered offline topological basemap with 2 km / 5 km range rings, node badges, and RF link margin styling across Region, Metro, Local, and Auto zoom modes.", "specs": "100% offline PNG basemap assets \u2022 Zero satellite tiles or external map APIs"}, {"id": "emergency", "label": "Emergency Alert", "file": "ui_emergency", "badge": "PRIORITY 1", "desc": "High-contrast broadcast interrupt triggered by incoming LoRa emergency packets or private Channel 3 messages. Any button or screen tap returns cleanly to your active manual page.", "specs": "Buffered in pending_lora_alerts during Fibonacci radio sleep"}, {"id": "wifi_setup", "label": "E-Ink Keyboard", "file": "ui_wifi_setup", "badge": "TOUCH PROVISIONING", "desc": "Standalone on-device Wi-Fi scanner and >=48x48px touch keyboard with inverted key feedback, enabling field passphrase entry without a phone or laptop.", "specs": "Bidirectional PBKDF2-hashed credential sync upon codex1 reconnect"}];
+  const NOOK_KEYS = [{"id": "lu", "label": "Left Upper Bezel", "dev": "/dev/input/event0", "hex": "019c", "sym": "LEFT_PREVPAGE", "role": "Steps backward one page (P - 1) and refreshes the Page-Turn Heartbeat timer."}, {"id": "ll", "label": "Left Lower Bezel", "dev": "/dev/input/event0", "hex": "008b", "sym": "LEFT_NEXTPAGE", "role": "Jumps directly to Page 1 of the active document."}, {"id": "ru", "label": "Right Upper Bezel", "dev": "/dev/input/event0", "hex": "0197", "sym": "RIGHT_PREVPAGE", "role": "Advances forward one page (P + 1) from local flash even when Wi-Fi is off."}, {"id": "rl", "label": "Right Lower Bezel", "dev": "/dev/input/event0", "hex": "009e", "sym": "RIGHT_NEXTPAGE", "role": "Jumps directly to the final page of the active document."}, {"id": "home", "label": "Front 'n' Hardware Key", "dev": "/dev/input/event1", "hex": "0066", "sym": "KEY_HOME", "role": "Universal Return to Library/Launcher\u2014or triggers a 20s Reconnect Probe in Standalone Mode."}, {"id": "pwr", "label": "Rear Power Button", "dev": "/dev/input/event1", "hex": "0074", "sym": "KEY_POWER", "role": "Toggles Standby Lock Screen (strictly separated from 0066) and wakes from Deep Hibernate."}];
+  const SCENARIOS = [{"id": "01", "cat": "power", "title": "Graceful Shutdown While Reading", "up": "Pulls latest reading state from Nook and invokes --shutdown-notify.", "down": "Skips 3m hysteresis, runs ifconfig tiwlan0 down, stamps 42px top banner onto fb0.", "out": "Operator stays on exact Page P with STANDALONE MODE \u2022 WIFI OFF (0 mA RF)."}, {"id": "02", "cat": "power", "title": "Graceful Shutdown on Menu or HUD", "up": "Syncs reading state and invokes --shutdown-notify before service stop.", "down": "Skips 3m hysteresis, shuts down tiwlan0, blits library_standalone.raw.", "out": "Displays Standalone Card Index Library immediately with 0 mA RF draw."}, {"id": "03", "cat": "power", "title": "Critical Low Battery on codex1 (<= 5%)", "up": "PiSugar :8423 triggers CODEX_LOW_BATT handshake, syncs state, halts Linux.", "down": "Skips hysteresis wait and disables Wi-Fi immediately.", "out": "Zero SD corruption on codex1; Nook drops cleanly into 0 mA survival."}, {"id": "04", "cat": "power", "title": "Hard Crash / Power Yanked While Reading", "up": "Sudden power loss with zero pre-shutdown signal.", "down": "Local page turns continue uninterrupted; after 180s hysteresis, turns tiwlan0 off & stamps 42px banner.", "out": "Stays on Page P uninterrupted; pressing 'n' (0066) exits to Standalone Library."}, {"id": "05", "cat": "power", "title": "Hard Crash / Power Yanked on Menu", "up": "Sudden power loss with zero pre-shutdown signal.", "down": "Waits 180s Connectivity Hysteresis Window, disables tiwlan0, blits standalone catalog.", "out": "Cleanly transitions from stalled menu to Standalone Card Index Library."}, {"id": "06", "cat": "power", "title": "Nook Critical Low Battery (<= 5% / < 3.50 V)", "up": "Receives low_battery flag in reading_state.json and pauses ADB polling.", "down": "Saves final page to flash, turns tiwlan0 off, stamps bistable warning, exits loop.", "out": "E-Ink retains LOW BATTERY \u2022 SAVED P.X permanently even at 0% power."}, {"id": "07", "cat": "failover", "title": "Nook Cold Boot While Off-Grid", "up": "Offline / unreachable.", "down": "Watchdog reads saved reading_state.json, stops SurfaceFlinger, enters Standalone.", "out": "Resumes exact last-read manual page automatically with Wi-Fi kept off."}, {"id": "08", "cat": "failover", "title": "Fleet Leaves Shared Wi-Fi Together", "up": "After 60s without gateway, TransportFailoverEngine activates CodexFieldNet AP (10.42.0.1).", "down": "Roams tiwlan0 onto CodexFieldNet automatically.", "out": "Off-grid link stays live; UI switches cleanly to autonomous field telemetry."}, {"id": "09", "cat": "failover", "title": "Walk Away (>3m) + 20s Reconnect Probe", "up": "Waits for peer return.", "down": "Pressing 'n' (0066) or tapping top banner wakes tiwlan0 for 20s (4 x 5s checks).", "out": "Rejoins if codex1 is in range; cuts Wi-Fi right back to 0 mA if still away."}, {"id": "10", "cat": "usb", "title": "USB OTG Cable Plugged In", "up": "Detects wired link in <2s and reclaims Nook over USB ADB.", "down": "Terminates standalone loop and yields framebuffer to codex1.", "out": "Full live link restored over wire while Nook Wi-Fi stays OFF (0 mA RF)."}, {"id": "11", "cat": "usb", "title": "USB OTG Cable Unplugged Mid-Session", "up": "TransportFailoverEngine falls back from USB_OTG to Wi-Fi and triggers wake hook.", "down": "Wakes tiwlan0 so Wireless ADB picks up seamlessly.", "out": "Zero drop to Standalone Mode; seamless wired-to-wireless handoff."}, {"id": "12", "cat": "standby", "title": "Idle Timeout -> Fibonacci Backoff -> 5h Hibernate", "up": "Saves state after 15m reading / 5m menu idle, enters standby, steps 5..75m intervals.", "down": "Powers tiwlan0 off between check-ins; 0074 power key restores exact saved mode & page.", "out": "Top bar shows static sync window, then DEEP HIBERNATE (PRESS PWR) at 300m."}, {"id": "13", "cat": "standby", "title": "LoRa Emergency Alert During Radio Sleep", "up": "Buffers incoming alert in pending_lora_alerts; dispatches on next check-in or 0074 wake.", "down": "Wakes radio on schedule or power press and blits emergency_overlay.raw.", "out": "Zero emergency LoRa packets dropped while Nook Wi-Fi is asleep."}, {"id": "14", "cat": "usb", "title": "Reconnect After Offline Reading (Page Authority)", "up": "reclaim_from_standalone() pulls Nook reading_state.json; Nook's offline Page 25 wins.", "down": "Exits standalone loop; codex1 re-blits clean Page 25 clearing the top banner.", "out": "Operator stays right on Page 25 without getting kicked to Launcher."}];
+  const FIB_STEPS = [{"m": 5, "cum": 5, "note": "First check-in window: 5 min RF-off standby, ~2s telemetry sync."}, {"m": 8, "cum": 13, "note": "Interval expands to 8 min; Nook Wi-Fi powered down to 0 mA between syncs."}, {"m": 13, "cum": 26, "note": "13 min standby block; codex1 continues buffering any LoRa emergency packets."}, {"m": 21, "cum": 47, "note": "21 min interval; static NEXT CHECK timestamp updates once per sync."}, {"m": 34, "cum": 81, "note": "34 min interval; cuts idle radio duty cycle dramatically vs fixed timers."}, {"m": 55, "cum": 136, "note": "55 min interval; ~2.25 hours idle with full alert delivery guarantee."}, {"m": 89, "cum": 225, "note": "89 min peak Fibonacci interval approaching 4 hours cumulative standby."}, {"m": 75, "cum": 300, "note": "Final 75 min cap brings cumulative idle to 300 min (5 hours) -> Deep Radio Hibernate."}];
+  const BATTERY = [{"m": 0.0, "pct": 80.4, "v": 3.831, "t": 33}, {"m": 4.0, "pct": 76.5, "v": 3.796, "t": 32}, {"m": 8.1, "pct": 78.1, "v": 3.81, "t": 34}, {"m": 12.1, "pct": 77.4, "v": 3.804, "t": 33}, {"m": 16.1, "pct": 79.3, "v": 3.821, "t": 34}, {"m": 20.1, "pct": 77.8, "v": 3.807, "t": 37}, {"m": 24.2, "pct": 74.9, "v": 3.782, "t": 29}, {"m": 28.2, "pct": 74.3, "v": 3.778, "t": 31}, {"m": 32.2, "pct": 73.8, "v": 3.773, "t": 33}, {"m": 36.2, "pct": 74.6, "v": 3.78, "t": 32}, {"m": 40.2, "pct": 72.6, "v": 3.764, "t": 28}, {"m": 44.2, "pct": 72.6, "v": 3.764, "t": 38}, {"m": 48.3, "pct": 74.2, "v": 3.777, "t": 33}, {"m": 52.3, "pct": 75.5, "v": 3.787, "t": 40}, {"m": 56.3, "pct": 75.4, "v": 3.786, "t": 33}, {"m": 60.3, "pct": 74.1, "v": 3.776, "t": 31}, {"m": 64.3, "pct": 76.7, "v": 3.797, "t": 35}, {"m": 68.4, "pct": 75.6, "v": 3.789, "t": 33}, {"m": 72.4, "pct": 76.4, "v": 3.795, "t": 32}, {"m": 76.4, "pct": 74.6, "v": 3.78, "t": 30}, {"m": 80.4, "pct": 70.6, "v": 3.746, "t": 32}, {"m": 84.4, "pct": 71.2, "v": 3.751, "t": 30}, {"m": 88.5, "pct": 71.8, "v": 3.757, "t": 32}, {"m": 92.5, "pct": 70.4, "v": 3.745, "t": 37}, {"m": 96.5, "pct": 69.6, "v": 3.738, "t": 33}, {"m": 100.5, "pct": 67.3, "v": 3.719, "t": 31}, {"m": 104.5, "pct": 63.5, "v": 3.687, "t": 30}, {"m": 108.5, "pct": 61.0, "v": 3.668, "t": 37}, {"m": 112.6, "pct": 57.4, "v": 3.639, "t": 31}, {"m": 116.6, "pct": 58.2, "v": 3.646, "t": 31}, {"m": 120.7, "pct": 54.7, "v": 3.618, "t": 34}, {"m": 124.7, "pct": 49.9, "v": 3.586, "t": 32}, {"m": 128.7, "pct": 49.3, "v": 3.582, "t": 32}, {"m": 132.8, "pct": 50.1, "v": 3.588, "t": 37}, {"m": 136.8, "pct": 45.0, "v": 3.565, "t": 32}, {"m": 140.8, "pct": 40.1, "v": 3.546, "t": 32}, {"m": 144.8, "pct": 37.6, "v": 3.536, "t": 31}, {"m": 148.9, "pct": 37.3, "v": 3.535, "t": 33}, {"m": 152.9, "pct": 31.7, "v": 3.513, "t": 34}, {"m": 156.9, "pct": 26.5, "v": 3.493, "t": 32}, {"m": 160.9, "pct": 25.5, "v": 3.489, "t": 31}, {"m": 164.9, "pct": 24.3, "v": 3.48, "t": 32}, {"m": 169.0, "pct": 21.9, "v": 3.46, "t": 32}, {"m": 173.0, "pct": 19.6, "v": 3.441, "t": 33}, {"m": 177.1, "pct": 13.4, "v": 3.392, "t": 34}, {"m": 181.1, "pct": 4.1, "v": 3.3, "t": 33}];
+  const GALLERY = [{"id": "g0", "cat": "power", "src": "assets/photo_pisugar_teardown.jpg", "title": "PiSugar 3 Open Assembly", "tag": "POWER & UPS", "caption": "PiSugar 3 UPS board alongside the detached 1200 mAh magnetic LiPo pouch cell prior to stacking on codex1."}, {"id": "g1", "cat": "power", "src": "assets/photo_pisugar_pcb.jpg", "title": "PiSugar 3 Top PCB Macro", "tag": "PCB MACRO", "caption": "Gold spring-loaded pogo pins, CR1220 RTC coin-cell holder, 1R0 power inductor, tactile switches, and USB-C charging input."}, {"id": "g2", "cat": "power", "src": "assets/photo_pisugar_underside.jpg", "title": "Underside Pogo & Mating Pads", "tag": "POWER BUS", "caption": "Bottom PCB silkscreen showing the 40-pin footprint and six spring-pogo mating pads feeding 5V and I2C to the Pi Zero 2 W."}, {"id": "g3", "cat": "power", "src": "assets/photo_pisugar_cell.jpg", "title": "1200 mAh / 4.44 Whr Polymer Cell", "tag": "BATTERY SPEC", "caption": "Stock PiSugar 3 Li-ion cell used for the empirical 181-minute bench discharge baseline."}, {"id": "g4", "cat": "power", "src": "assets/photo_pisugar_profile.jpg", "title": "Stacked Horizontal Profile", "tag": "MECHANICAL FIT", "caption": "Side clearance view showing USB-C port, physical power switch, and pogo-pin compression gap."}, {"id": "g5", "cat": "power", "src": "assets/photo_pisugar_edge.jpg", "title": "Edge Clearance & Pogo Geometry", "tag": "MECHANICAL FIT", "caption": "End-on profile highlighting total stack height and zero-solder pogo alignment."}, {"id": "g6", "cat": "radio", "src": "assets/photo_rak13800_top.jpg", "title": "RAK13800 Ethernet IO Module", "tag": "WISBLOCK IO", "caption": "40-pin WisBlock Ethernet module evaluated on the bench for wired relay / gateway configurations."}, {"id": "g7", "cat": "radio", "src": "assets/photo_rak13800_angle.jpg", "title": "RAK13800 3/4 Magnetics View", "tag": "WISBLOCK IO", "caption": "Angled bench view showing RJ45 shield, pulse transformer, W5500 Ethernet MAC/PHY, and pin headers."}, {"id": "g8", "cat": "radio", "src": "assets/photo_rak13800_bottom.jpg", "title": "RAK13800 40-Pin Connector", "tag": "WISBLOCK IO", "caption": "Underside high-density 40-pin mezzanine connector matching IO Slot A on the RAK19026 baseboard."}, {"id": "g9", "cat": "power", "src": "assets/photo_molicel_bench.jpg", "title": "Molicel 18650 P30B (3000 mAh)", "tag": "HIGH-CAP CELL", "caption": "3000 mAh 18650 reference cell staged alongside the WisBlock IO module for V2 runtime scaling evaluations."}, {"id": "g10", "cat": "cad", "src": "assets/photo_gpio_header.jpg", "title": "Right-Angle 40-Pin GPIO Header", "tag": "INTERCONNECT", "caption": "Low-clearance 90-degree header preserving access to I2C and UART pins inside tight stacked enclosures."}, {"id": "g11", "cat": "cad", "src": "assets/cad_rak19026_top.png", "title": "RAK19026 Board Layout (Official)", "tag": "WISBLOCK BASE", "caption": "Top-side PCB showing integrated RAK4630 LoRa stamp, u-blox GNSS, 2x Sensor slots, 1x IO slot, and battery disconnect switch."}, {"id": "g12", "cat": "cad", "src": "assets/cad_rak19026_connectors.png", "title": "RAK19026 Connector Pinout", "tag": "PINOUT MAP", "caption": "Annotated connector layout calling out the battery switch, SWD debug header, USB-C, 5V/Solar input, and U.FL RF ports."}, {"id": "g13", "cat": "cad", "src": "assets/cad_rak19026_blueprint.png", "title": "RAK19026 Mechanical CAD (55.7x33.71 mm)", "tag": "CAD PLATE", "caption": "Blueprint-inverted orthographic mechanical drawing with mounting hole and connector centerline tolerances."}];
+  const SCREEN_IMGS = {
+    ui_pdf_manual: "assets/ui_pdf_manual.png",
+    ui_field_guide: "assets/ui_field_guide.png",
+    ui_launcher: "assets/ui_launcher.png",
+    ui_library: "assets/ui_library.png",
+    ui_standalone: "assets/ui_standalone.png",
+    ui_mesh_hud: "assets/ui_mesh_hud.png",
+    ui_fleet_map: "assets/ui_fleet_map.png",
+    ui_emergency: "assets/ui_emergency.png",
+    ui_wifi_setup: "assets/ui_wifi_setup.png"
+  };
+
+  // Theme Toggle
+  const themeBtn = document.getElementById("themeToggle");
+  const themeLabel = document.getElementById("themeLabel");
+  themeBtn.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme") || "dark";
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    themeLabel.textContent = next === "dark" ? "Print Vellum" : "Dark Blueprint";
+  });
+
+  // Scroll Progress + Active Chapter Rail
+  const progressFill = document.getElementById("progressFill");
+  const navLinks = Array.from(document.querySelectorAll(".chapter-link"));
+  window.addEventListener("scroll", () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+    progressFill.style.width = pct.toFixed(1) + "%";
+  }, { passive: true });
+
+  const chapterNav = document.querySelector(".chapter-nav");
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          navLinks.forEach((a) => {
+            const active = a.getAttribute("href") === "#" + e.target.id;
+            a.classList.toggle("is-active", active);
+            if (active && window.innerWidth < 1024 && chapterNav) {
+              chapterNav.scrollLeft = Math.max(0, a.offsetLeft - (chapterNav.clientWidth - a.offsetWidth) / 2);
+            }
+          });
+        }
+      }
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    document.querySelectorAll("section.spread").forEach((s) => obs.observe(s));
+  }
+
+  // Spread 2: Architecture Trade-Off Matrix
+  document.getElementById("tradeoffCards").innerHTML = TRADEOFFS.map((t) => `
+    <div class="tradeoff-card">
+      <div class="mono" style="font-size:0.74rem;color:var(--cyan);font-weight:600;margin-bottom:0.45rem;">${t.axis}</div>
+      <div class="tradeoff-row"><strong style="color:var(--emerald);">Project Codex:</strong> ${t.codex}</div>
+      <div class="tradeoff-row"><strong style="color:var(--text-muted);">ESP32 / T-Deck:</strong> ${t.esp}</div>
+      <div class="tradeoff-row"><strong style="color:var(--text-muted);">Read-Only E-Reader:</strong> ${t.ereader}</div>
+    </div>
+  `).join("");
+  document.getElementById("tradeoffTableBody").innerHTML = TRADEOFFS.map((t) => `
+    <tr>
+      <td style="font-weight:600;color:var(--text);">${t.axis}</td>
+      <td style="color:var(--text-muted);">${t.esp}</td>
+      <td style="color:var(--text-muted);">${t.ereader}</td>
+      <td style="color:var(--emerald);font-weight:600;">${t.codex}</td>
+    </tr>
+  `).join("");
+
+  // Spread 3: CAD Module Selector + BOM
+  const dossierEl = document.getElementById("dossierContent");
+  const bomBody = document.getElementById("bomBody");
+  function renderBom(selectedId) {
+    bomBody.innerHTML = MODULES.map((m) => `
+      <tr data-mod="${m.id}" class="${m.id === selectedId ? "is-selected" : ""}">
+        <td data-label="Pin" class="mono" style="color:var(--cyan);font-weight:600;">${m.id}</td>
+        <td data-label="Subsystem" style="font-weight:600;color:var(--text);">${m.name}</td>
+        <td data-label="Hardware">${m.hw}</td>
+        <td data-label="Dimensions" class="mono">${m.dims}</td>
+        <td data-label="Interface" class="mono" style="font-size:0.78rem;">${m.bus}</td>
+        <td data-label="Power" class="mono" style="font-size:0.78rem;">${m.power}</td>
+      </tr>
+    `).join("");
+    bomBody.querySelectorAll("tr").forEach((tr) => tr.addEventListener("click", () => selectModule(tr.dataset.mod)));
+  }
+  function selectModule(id) {
+    const m = MODULES.find((x) => x.id === id) || MODULES[0];
+    document.querySelectorAll(".cad-node").forEach((g) => g.classList.toggle("is-selected", g.dataset.mod === m.id));
+    document.querySelectorAll(".mod-tab").forEach((b) => b.classList.toggle("btn-active", b.dataset.mod === m.id));
+    dossierEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+        <span class="badge">PIN ${m.id}</span>
+        <span class="mono" style="font-size:0.76rem;color:var(--text-muted);">${m.dims}</span>
+      </div>
+      <h3 style="font-size:1.22rem;margin-bottom:0.2rem;">${m.name}</h3>
+      <div class="mono" style="font-size:0.8rem;color:var(--cyan);margin-bottom:0.75rem;">${m.hw}</div>
+      <p style="font-size:0.89rem;margin-bottom:0.8rem;">${m.summary}</p>
+      <div style="background:var(--bg-inset);border:1px solid var(--border);padding:0.7rem 0.85rem;font-size:0.82rem;">
+        <div class="mono" style="font-size:0.7rem;color:var(--emerald);margin-bottom:0.2rem;">BENCH VERIFICATION</div>
+        <div style="color:var(--text);">${m.verified}</div>
+      </div>
+    `;
+    renderBom(m.id);
+  }
+  document.querySelectorAll(".cad-node").forEach((g) => {
+    g.addEventListener("click", () => selectModule(g.dataset.mod));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectModule(g.dataset.mod); } });
+  });
+  document.querySelectorAll(".mod-tab").forEach((b) => b.addEventListener("click", () => selectModule(b.dataset.mod)));
+  selectModule("01");
+
+  // PiSugar Macro Photo Pins
+  const teardownWrap = document.getElementById("pisugarTeardown");
+  const pinDetail = document.getElementById("pisugarPinDetail");
+  function selectPin(pinId) {
+    const p = PISUGAR_PINS.find((x) => x.id === pinId) || PISUGAR_PINS[0];
+    teardownWrap.querySelectorAll(".photo-pin").forEach((btn) => btn.classList.toggle("is-active", btn.dataset.pin === p.id));
+    pinDetail.innerHTML = `<span class="badge badge-amber" style="margin-right:0.45rem;">PIN ${p.id}</span><strong style="color:var(--text);">${p.title}:</strong> ${p.detail}`;
+  }
+  PISUGAR_PINS.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "photo-pin";
+    btn.dataset.pin = p.id;
+    btn.style.left = p.x + "%";
+    btn.style.top = p.y + "%";
+    btn.textContent = p.id;
+    btn.setAttribute("aria-label", `Inspect PiSugar pin ${p.id}: ${p.title}`);
+    btn.addEventListener("click", () => selectPin(p.id));
+    teardownWrap.appendChild(btn);
+  });
+  selectPin("1");
+
+  // Spread 4: Signal Flow Inspector
+  const busInspector = document.getElementById("busInspector");
+  function selectBus(key) {
+    const b = BUS_LINKS[key] || BUS_LINKS.power;
+    document.querySelectorAll(".bus-btn").forEach((btn) => btn.classList.toggle("btn-active", btn.dataset.bus === key));
+    ["power", "radio", "eink", "portal"].forEach((k) => {
+      const tr = document.getElementById("trace-" + k);
+      if (tr) tr.classList.toggle("is-active", k === key);
+    });
+    busInspector.innerHTML = `
+      <span class="badge" style="margin-bottom:0.55rem;">ACTIVE BUS INSPECTOR</span>
+      <h3 style="font-size:1.2rem;margin-bottom:0.35rem;">${b.title}</h3>
+      <div class="mono" style="font-size:0.78rem;color:var(--cyan);margin-bottom:0.3rem;">${b.proto}</div>
+      <div class="mono" style="font-size:0.75rem;color:var(--amber);margin-bottom:0.75rem;">${b.throughput}</div>
+      <p style="font-size:0.88rem;">${b.detail}</p>
+      <div style="background:var(--bg-inset);border:1px solid var(--border);padding:0.7rem 0.85rem;font-size:0.83rem;">
+        <div class="mono" style="font-size:0.7rem;color:var(--emerald);margin-bottom:0.2rem;">RESILIENCE DESIGN</div>
+        <div style="color:var(--text);">${b.resilience}</div>
+      </div>
+    `;
+  }
+  document.querySelectorAll(".bus-btn").forEach((btn) => btn.addEventListener("click", () => selectBus(btn.dataset.bus)));
+  selectBus("power");
+
+  // Spread 5: Live E-Ink Showcase
+  const switcher = document.getElementById("screenSwitcher");
+  const screenImg = document.getElementById("nookScreenImg");
+  const screenDetails = document.getElementById("screenDetails");
+  const keyReadout = document.getElementById("keyReadout");
+
+  function selectScreen(id) {
+    const s = EINK_SCREENS.find((x) => x.id === id) || EINK_SCREENS[0];
+    switcher.querySelectorAll("button").forEach((b) => b.classList.toggle("btn-active", b.dataset.scr === s.id));
+    screenImg.src = SCREEN_IMGS[s.file];
+    screenImg.alt = `${s.label} — hardware-verified 600x800 Nook E-Ink capture`;
+    screenDetails.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+        <span class="badge badge-emerald">${s.badge}</span>
+        <span class="mono" style="font-size:0.72rem;color:var(--text-muted);">600x800 RGB565</span>
+      </div>
+      <h3 style="font-size:1.22rem;margin-bottom:0.4rem;">${s.label}</h3>
+      <p style="font-size:0.89rem;margin-bottom:0.75rem;">${s.desc}</p>
+      <div class="mono" style="font-size:0.75rem;color:var(--cyan);background:var(--bg-inset);border:1px solid var(--border);padding:0.55rem 0.7rem;">${s.specs}</div>
+    `;
+  }
+  EINK_SCREENS.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn-compact";
+    b.dataset.scr = s.id;
+    b.textContent = s.label;
+    b.addEventListener("click", () => selectScreen(s.id));
+    switcher.appendChild(b);
+  });
+  selectScreen("pdf_manual");
+
+  document.querySelectorAll("[data-key]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = NOOK_KEYS.find((x) => x.id === btn.dataset.key);
+      if (!k) return;
+      document.querySelectorAll("[data-key]").forEach((x) => x.classList.toggle("is-active", x.dataset.key === k.id));
+      keyReadout.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <span class="mono" style="font-size:0.76rem;color:var(--amber);font-weight:600;">${k.label}</span>
+          <span class="mono" style="font-size:0.73rem;color:var(--cyan);">${k.dev} • 0x${k.hex} (${k.sym})</span>
+        </div>
+        <p style="margin:0.35rem 0 0;font-size:0.86rem;color:var(--text);">${k.role}</p>
+      `;
+    });
+  });
+
+  // Spread 6: Mobile-First Failover Accordion + Desktop Side Panel
+  const scenListEl = document.getElementById("scenarioList");
+  const scenDetailEl = document.getElementById("scenarioDetail");
+  let activeScenId = "01";
+
+  function buildScenarioHtml(s) {
+    return `
+      <div style="margin-bottom:0.55rem;">
+        <div class="mono" style="font-size:0.7rem;color:var(--cyan);margin-bottom:0.15rem;">UPSTREAM (codex1)</div>
+        <div style="color:var(--text);">${s.up}</div>
+      </div>
+      <div style="margin-bottom:0.55rem;">
+        <div class="mono" style="font-size:0.7rem;color:var(--amber);margin-bottom:0.15rem;">DOWNSTREAM (NOOK BNRV300)</div>
+        <div style="color:var(--text);">${s.down}</div>
+      </div>
+      <div style="padding:0.55rem 0.7rem;background:var(--emerald-soft);border:1px solid color-mix(in srgb, var(--emerald) 45%, transparent);">
+        <div class="mono" style="font-size:0.7rem;color:var(--emerald);margin-bottom:0.15rem;">VERIFIED OUTCOME</div>
+        <div style="color:var(--text);">${s.out}</div>
+      </div>
+    `;
+  }
+
+  function selectScenario(id) {
+    activeScenId = id;
+    const s = SCENARIOS.find((x) => x.id === id) || SCENARIOS[0];
+    scenListEl.querySelectorAll(".scenario-item").forEach((el) => el.classList.toggle("is-active", el.dataset.id === s.id));
+    scenDetailEl.innerHTML = `<span class="badge" style="margin-bottom:0.5rem;">SCENARIO #${s.id}</span><h3 style="font-size:1.18rem;margin-bottom:0.8rem;">${s.title}</h3>` + buildScenarioHtml(s);
+  }
+
+  function renderScenarios(cat) {
+    document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("btn-active", b.dataset.cat === cat));
+    const filtered = cat === "all" ? SCENARIOS : SCENARIOS.filter((s) => s.cat === cat);
+    if (!filtered.some((s) => s.id === activeScenId) && filtered.length) activeScenId = filtered[0].id;
+    scenListEl.innerHTML = filtered.map((s) => `
+      <div class="scenario-item ${s.id === activeScenId ? "is-active" : ""}" data-id="${s.id}">
+        <button type="button" class="scenario-btn" data-sid="${s.id}">
+          <span><span class="mono" style="color:var(--cyan);font-weight:600;margin-right:0.35rem;">#${s.id}</span>${s.title}</span>
+          <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">+</span>
+        </button>
+        <div class="scenario-inline">${buildScenarioHtml(s)}</div>
+      </div>
+    `).join("");
+    scenListEl.querySelectorAll(".scenario-btn").forEach((b) => b.addEventListener("click", () => selectScenario(b.dataset.sid)));
+    selectScenario(activeScenId);
+  }
+  document.querySelectorAll(".cat-btn").forEach((b) => b.addEventListener("click", () => renderScenarios(b.dataset.cat)));
+  renderScenarios("all");
+
+  // Battery Discharge SVG Chart + Scrubber
+  const battWrap = document.getElementById("batteryChartWrap");
+  const scrubber = document.getElementById("battScrubber");
+  const battReadout = document.getElementById("battReadout");
+  const W = 540, H = 220, padL = 44, padR = 16, padT = 16, padB = 30;
+  const maxM = BATTERY[BATTERY.length - 1].m;
+  const pxX = (m) => padL + (m / maxM) * (W - padL - padR);
+  const pxY = (p) => padT + ((100 - p) / 100) * (H - padT - padB);
+  const linePts = BATTERY.map((d) => `${pxX(d.m).toFixed(1)},${pxY(d.pct).toFixed(1)}`).join(" ");
+  const areaPts = `${pxX(0).toFixed(1)},${pxY(0).toFixed(1)} ${linePts} ${pxX(maxM).toFixed(1)},${pxY(0).toFixed(1)}`;
+
+  battWrap.innerHTML = `
+    <svg class="cad-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="PiSugar 3 real battery discharge curve over 181 minutes">
+      <line x1="${padL}" y1="${pxY(80)}" x2="${W - padR}" y2="${pxY(80)}" stroke="rgba(125,211,252,0.16)" stroke-dasharray="3 3"/>
+      <line x1="${padL}" y1="${pxY(40)}" x2="${W - padR}" y2="${pxY(40)}" stroke="rgba(125,211,252,0.16)" stroke-dasharray="3 3"/>
+      <line x1="${padL}" y1="${pxY(5)}" x2="${W - padR}" y2="${pxY(5)}" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="${padL + 8}" y="${pxY(5) - 6}" fill="var(--red)" font-family="IBM Plex Mono" font-size="9.5" text-anchor="start">5% AUTO-SHUTDOWN THRESHOLD</text>
+      <text x="6" y="${pxY(80) + 3}" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10">80%</text>
+      <text x="6" y="${pxY(40) + 3}" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10">40%</text>
+      <text x="6" y="${pxY(0) + 3}" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10">0%</text>
+      <text x="${padL}" y="${H - 8}" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10">0m</text>
+      <text x="${pxX(90)}" y="${H - 8}" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10" text-anchor="middle">90m</text>
+      <text x="${W - padR}" y="${H - 8}" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10" text-anchor="end">181m</text>
+      <polygon points="${areaPts}" fill="rgba(52,211,153,0.14)"/>
+      <polyline points="${linePts}" fill="none" stroke="var(--emerald)" stroke-width="2.4"/>
+      <line id="battCursorLine" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="var(--cyan)" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <circle id="battCursorDot" cx="0" cy="0" r="5" fill="var(--amber)" stroke="#08101D" stroke-width="1.5"/>
+    </svg>
+  `;
+  function updateBatt(idx) {
+    const d = BATTERY[idx] || BATTERY[0];
+    const x = pxX(d.m), y = pxY(d.pct);
+    document.getElementById("battCursorLine").setAttribute("x1", x.toFixed(1));
+    document.getElementById("battCursorLine").setAttribute("x2", x.toFixed(1));
+    document.getElementById("battCursorDot").setAttribute("cx", x.toFixed(1));
+    document.getElementById("battCursorDot").setAttribute("cy", y.toFixed(1));
+    battReadout.style.display = "flex";
+    battReadout.style.flexWrap = "wrap";
+    battReadout.style.gap = "0.4rem 1rem";
+    battReadout.innerHTML = `<span>ELAPSED: <strong style="color:var(--cyan);">${d.m.toFixed(1)} min</strong></span><span>CHARGE: <strong style="color:var(--emerald);">${d.pct.toFixed(1)}%</strong></span><span>CELL: <strong>${d.v.toFixed(3)} V</strong></span><span>MCU: <strong>${d.t}&deg;C</strong></span>`;
+  }
+  scrubber.addEventListener("input", (e) => updateBatt(Number(e.target.value)));
+  updateBatt(BATTERY.length - 1);
+
+  // Fibonacci Standby Backoff Interactive SVG
+  const fibWrap = document.getElementById("fibChartWrap");
+  const fibReadout = document.getElementById("fibReadout");
+  const fw = 540, fh = 220;
+  const barW = 48, gap = 12, startX = 36, baseH = 165;
+  fibWrap.innerHTML = `
+    <svg class="cad-svg" viewBox="0 0 ${fw} ${fh}" role="img" aria-label="Fibonacci Standby Backoff intervals totaling 300 minutes">
+      <line x1="28" y1="${baseH}" x2="${fw - 16}" y2="${baseH}" stroke="var(--border-strong)"/>
+      ${FIB_STEPS.map((st, idx) => {
+        const bh = Math.max(14, (st.m / 89) * 125);
+        const bx = startX + idx * (barW + gap);
+        const by = baseH - bh;
+        return `
+          <g class="fib-bar" data-idx="${idx}" style="cursor:pointer;">
+            <rect x="${bx}" y="${by.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="3" fill="rgba(245,158,11,0.25)" stroke="var(--amber)" stroke-width="1.5"/>
+            <text x="${bx + barW / 2}" y="${by - 6}" fill="var(--text)" font-family="IBM Plex Mono" font-size="10.5" text-anchor="middle">${st.m}m</text>
+            <text x="${bx + barW / 2}" y="${baseH + 16}" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">#${idx + 1}</text>
+            <text x="${bx + barW / 2}" y="${baseH + 32}" fill="var(--cyan)" font-family="IBM Plex Mono" font-size="9.5" text-anchor="middle">${st.cum}m</text>
+          </g>
+        `;
+      }).join("")}
+      <text x="36" y="20" fill="var(--text-muted)" font-family="IBM Plex Mono" font-size="10">TAP BAR TO INSPECT STANDBY STEP -> 300m DEEP HIBERNATE</text>
+    </svg>
+  `;
+  function selectFib(idx) {
+    const st = FIB_STEPS[idx] || FIB_STEPS[0];
+    fibWrap.querySelectorAll(".fib-bar rect").forEach((r, i) => {
+      r.setAttribute("fill", i === idx ? "var(--amber)" : "rgba(245,158,11,0.22)");
+    });
+    fibReadout.innerHTML = `<span class="badge badge-amber" style="margin-right:0.45rem;">STEP #${idx + 1} (${st.m}m)</span><strong style="color:var(--text);">Cumulative ${st.cum} min:</strong> ${st.note}`;
+  }
+  fibWrap.querySelectorAll(".fib-bar").forEach((g) => g.addEventListener("click", () => selectFib(Number(g.dataset.idx))));
+  selectFib(7);
+
+  // Spread 7: Filterable Bench Photo & CAD Gallery + Lightbox
+  const galGrid = document.getElementById("galleryGrid");
+  const modal = document.getElementById("lightboxModal");
+  const modalImg = document.getElementById("modalImg");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalTag = document.getElementById("modalTag");
+  const modalCaption = document.getElementById("modalCaption");
+  let visibleGallery = GALLERY;
+  let curGal = 0;
+
+  function openGal(idx) {
+    curGal = (idx + visibleGallery.length) % visibleGallery.length;
+    const g = visibleGallery[curGal];
+    modalImg.src = g.src;
+    modalImg.alt = g.title;
+    modalTitle.textContent = g.title;
+    modalTag.textContent = g.tag;
+    modalCaption.textContent = g.caption;
+    modal.classList.add("is-open");
+  }
+
+  function renderGallery(gcat) {
+    document.querySelectorAll(".gal-btn").forEach((b) => b.classList.toggle("btn-active", b.dataset.gcat === gcat));
+    visibleGallery = gcat === "all" ? GALLERY : GALLERY.filter((x) => x.cat === gcat);
+    galGrid.innerHTML = visibleGallery.map((g, idx) => `
+      <button type="button" class="gallery-card" data-gidx="${idx}">
+        <img src="${g.src}" alt="${g.title}" class="gallery-thumb" loading="lazy">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.25rem;">
+          <strong style="color:var(--text);font-size:0.9rem;">${g.title}</strong>
+          <span class="badge" style="font-size:0.64rem;flex-shrink:0;">${g.tag}</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.4;">${g.caption}</div>
+      </button>
+    `).join("");
+    galGrid.querySelectorAll(".gallery-card").forEach((btn) => btn.addEventListener("click", () => openGal(Number(btn.dataset.gidx))));
+  }
+  document.querySelectorAll(".gal-btn").forEach((b) => b.addEventListener("click", () => renderGallery(b.dataset.gcat)));
+  renderGallery("all");
+
+  document.getElementById("modalClose").addEventListener("click", () => modal.classList.remove("is-open"));
+  document.getElementById("modalPrev").addEventListener("click", () => openGal(curGal - 1));
+  document.getElementById("modalNext").addEventListener("click", () => openGal(curGal + 1));
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("is-open"); });
+  document.addEventListener("keydown", (e) => {
+    if (!modal.classList.contains("is-open")) return;
+    if (e.key === "Escape") modal.classList.remove("is-open");
+    if (e.key === "ArrowLeft") openGal(curGal - 1);
+    if (e.key === "ArrowRight") openGal(curGal + 1);
+  });
+})();
+</script>
+</body>
+</html>
